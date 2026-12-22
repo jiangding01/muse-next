@@ -23,6 +23,8 @@ import {
   publishEditorView,
   publishOpenView,
   publishParsedSession,
+  publishSaveView,
+  saveViewOutdated,
   setEditorSelection,
   storeConsistencyProblems,
   useMuseAppStore,
@@ -97,6 +99,43 @@ describe('store —— commitSession', () => {
     );
     expect(storeConsistencyProblems({ ...state, capabilityTrust: 'none' })).toContain('capability trust does not match the file reference');
     expect(storeConsistencyProblems({ ...state, session: createDemoSession() })).toContain('score is not session.parsed.load.score');
+  });
+});
+
+describe('store —— 保存提示的生命周期（总方案 §19.1）', () => {
+  const type = (): void => {
+    const { session, history, selection } = useMuseAppStore.getState();
+    const base: EditorCore = { session, history, selection };
+    const end = session.projection.view.length;
+    const caret = sourceSelectionFromView(session, { start: end, end });
+    if (caret === null) throw new Error('selection');
+    const step = applySourceInput(base, { viewPatch: { start: end, end, text: 'z' }, selection: caret, coalesce: { kind: 'insert', timestamp: 1_000 }, label: 'type' });
+    if (!step.ok) throw new Error(step.reason);
+    expect(applyEditorStep(step.core, base)).toEqual({ ok: true });
+  };
+
+  it('换文档清空：与会话在同一次通知中清空，订阅者看不到「新文档 + 旧提示」', () => {
+    commitSession(candidateSession(), 'trusted');
+    publishSaveView({ message: { kind: 'saved-as', displayName: 'old.jcx' }, sourceVersion: useMuseAppStore.getState().session.sourceVersion });
+    const seen: [number, string | null][] = [];
+    const unsubscribe = useMuseAppStore.subscribe((state) => {
+      seen.push([state.session.documentId, state.save.message?.kind ?? null]);
+    });
+    commitSession(candidateSession(6), 'trusted');
+    unsubscribe();
+    expect(seen).toEqual([[6, null]]);
+  });
+
+  it('再编辑后即过时；没有提示时不算过时；编辑本身不清空提示', () => {
+    commitSession(candidateSession(), 'trusted');
+    expect(saveViewOutdated(useMuseAppStore.getState())).toBe(false);
+    publishSaveView({ message: { kind: 'saved', displayName: 's.jcx' }, sourceVersion: useMuseAppStore.getState().session.sourceVersion });
+    expect(saveViewOutdated(useMuseAppStore.getState())).toBe(false);
+    type();
+    expect(saveViewOutdated(useMuseAppStore.getState())).toBe(true);
+    expect(useMuseAppStore.getState().save.message).toEqual({ kind: 'saved', displayName: 's.jcx' });
+    publishSaveView({ message: null });
+    expect(saveViewOutdated(useMuseAppStore.getState())).toBe(false);
   });
 });
 

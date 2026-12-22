@@ -100,6 +100,11 @@ export function saveMessageText(message: SaveMessage): string {
   }
 }
 
+/** 诊断区文案：提示之后源码又变过时标明「上次保存时」（总方案 §19.1），不让旧结果读起来像是对当前内容的结论。 */
+export function saveDiagnosticsText(message: SaveMessage, outdated: boolean): string {
+  return outdated ? `上次保存时：${saveMessageText(message)}` : saveMessageText(message);
+}
+
 /** 是否属于失败 / 被拒（诊断区据此标注）；成功与「没有需要保存的修改」不是失败。 */
 export function isSaveFailure(message: SaveMessage): boolean {
   return message.kind !== 'saved' && message.kind !== 'saved-as' && message.kind !== 'saved-as-utf8' && message.kind !== 'nothing-to-save';

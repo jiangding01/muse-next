@@ -102,6 +102,7 @@ function world(options: { composing?: boolean; blurEnds?: boolean; saveEnabled?:
   const messages: SaveMessage[] = [];
   const reports: string[] = [];
   const leaseAtPublish: (string | null)[] = [];
+  const versions: number[] = [];
   const controller = createSaveController({
     gate,
     ledger,
@@ -135,8 +136,9 @@ function world(options: { composing?: boolean; blurEnds?: boolean; saveEnabled?:
       };
     },
     report: (error) => reports.push(error instanceof Error ? error.message : String(error)),
-    publish: (message) => {
+    publish: (message, sourceVersion) => {
       messages.push(message);
+      versions.push(sourceVersion);
       leaseAtPublish.push(gate.current()?.kind ?? null);
     },
   });
@@ -167,6 +169,7 @@ function world(options: { composing?: boolean; blurEnds?: boolean; saveEnabled?:
     messages,
     reports,
     leaseAtPublish,
+    versions,
     kinds: () => messages.map((m) => m.kind),
   };
 }
@@ -489,6 +492,109 @@ describe('saveController —— 结果回写（CAS、M18、三态）', () => {
       expect(w.gate.current(), fail).toBeNull();
       consistent();
     }
+  });
+});
+
+describe('saveController —— 提示对应的源码版本（总方案 §19.1「上次保存时」）', () => {
+  const version = (): number => useMuseAppStore.getState().session.sourceVersion;
+
+  it('保存进行中继续输入 → 结果对应捕获时的版本；其间的 busy 对应当前版本', async () => {
+    const w = world();
+    type();
+    const capturedVersion = version();
+    w.controller.save();
+    await settle();
+    type('y');
+    w.controller.save();
+    w.pending('save')[0]?.reply.resolve(SAVED);
+    await settle();
+    expect(w.kinds()).toEqual(['busy', 'saved']);
+    expect(version()).toBe(capturedVersion + 1);
+    expect(w.versions).toEqual([capturedVersion + 1, capturedVersion]);
+  });
+
+  it('保存期间文档被替换 → 提示对应新文档的当前版本，不用旧文档捕获的版本', async () => {
+    const w = world();
+    type();
+    w.controller.save();
+    await settle();
+    commitSession(fileSession(6), 'trusted');
+    const replaced = version();
+    w.pending('save')[0]?.reply.resolve(SAVED);
+    await settle();
+    expect(w.versions).toEqual([replaced]);
+  });
+
+  it('成功之后再编辑，下一次在捕获之前就失败（组字超时 / 不可编码）→ 对应当前版本，不沿用上一次捕获的版本', async () => {
+    for (const failure of ['ime-timeout', 'unencodable'] as const) {
+      commitSession(fileSession(), 'trusted');
+      const w = world();
+      type();
+      const first = version();
+      w.controller.save();
+      await settle();
+      w.pending('save')[0]?.reply.resolve(SAVED);
+      await settle();
+      type(failure === 'unencodable' ? '\ud800' : 'y');
+      if (failure === 'ime-timeout') w.setView('composing');
+      w.controller.save();
+      await settle();
+      w.fire(IME_SETTLE_TIMEOUT_MS);
+      await settle();
+      expect(w.kinds(), failure).toEqual(['saved', failure]);
+      expect(version(), failure).toBe(first + 1);
+      expect(w.versions, failure).toEqual([first, first + 1]);
+    }
+  });
+
+  it('已捕获之后的失败 / 结果未知 / 结果无法回写，期间又有输入 → 都对应捕获时的版本', async () => {
+    for (const kind of ['failed', 'result-unknown', 'result-not-applied'] as const) {
+      commitSession(fileSession(), 'trusted');
+      const w = world();
+      type();
+      const capturedVersion = version();
+      w.controller.save();
+      await settle();
+      type('y');
+      const reply = w.pending('save')[0]?.reply;
+      if (kind === 'failed') reply?.resolve({ outcome: 'not-committed', error: { code: 'write-failed', message: 'x' } });
+      else if (kind === 'result-unknown') reply?.reject(new Error('ipc failed'));
+      else {
+        // 文件操作被提前结束 → settleSave 的 CAS 拒绝。
+        const { fileOp, documentId } = useMuseAppStore.getState().session;
+        if (fileOp === null) throw new Error('no file operation');
+        finishFileOperation(documentId, fileOp, false);
+        reply?.resolve(SAVED);
+      }
+      await settle();
+      expect(version(), kind).toBe(capturedVersion + 1);
+      expect(w.kinds(), kind).toContain(kind);
+      expect(w.versions, kind).toEqual(w.kinds().map(() => capturedVersion));
+    }
+  });
+
+  it('Save As 切换文件，期间又有输入 → 对应捕获时的版本', async () => {
+    const w = world();
+    type();
+    const capturedVersion = version();
+    w.controller.saveAs();
+    await settle();
+    w.pending('target')[0]?.reply.resolve({ kind: 'granted', capabilityId: 'G', displayName: 'n.jcx', displayPath: '/n.jcx', sameAsCurrent: false });
+    await settle();
+    type('y');
+    w.pending('save')[0]?.reply.resolve({ ...SAVED, displayName: 'n.jcx', displayPath: '/n.jcx', ticket: { capabilityId: 'cap-n', documentId: 5 } });
+    await settle();
+    w.pending('activate')[0]?.reply.resolve({ ok: true });
+    await settle();
+    expect(w.kinds()).toEqual(['saved-as']);
+    expect(version()).toBe(capturedVersion + 1);
+    expect(w.versions).toEqual([capturedVersion]);
+  });
+
+  it('文案：过时时加「上次保存时：」，否则为原文', async () => {
+    const { saveDiagnosticsText } = await import('../../../src/renderer/app/save/saveMessages');
+    expect(saveDiagnosticsText({ kind: 'saved', displayName: 's.jcx' }, false)).toBe('已保存 s.jcx。');
+    expect(saveDiagnosticsText({ kind: 'saved', displayName: 's.jcx' }, true)).toBe('上次保存时：已保存 s.jcx。');
   });
 });
 

@@ -85,7 +85,8 @@ function storeWriteFields(source: string): Record<string, string[]> {
 
 const EXPECTED_WRITES: Record<string, string[]> = {
   '<module>': ['zoom'],
-  commitSession: ['...derived', 'capabilityTrust', 'editor', 'history', 'selection', 'session'],
+  // M3 T4 B4：换文档时同次清空上一份文档的保存提示（总方案 §19.1）。
+  commitSession: ['...derived', 'capabilityTrust', 'editor', 'history', 'save', 'selection', 'session'],
   applyEditorStep: ['history', 'selection', 'session'],
   publishParsedSession: ['...derive(session)', 'session'],
   setEditorSelection: ['history', 'selection'],

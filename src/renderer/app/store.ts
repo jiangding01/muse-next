@@ -12,7 +12,8 @@
  * - 文件操作检查点（M3 T4 B3a-1，B1 `fileOps.ts`）：`beginFileOperation` / `settleSave` / `settleSaveAs` / `finishFileOperation`
  *   都以 store **当前**会话为底，按 documentId 与 op 对象引用做 CAS；只写 `session`（begin 另结束历史合并组，Save As 成功另写授权，
  *   失败收尾可降级授权），不碰 source / version / parsed / history 内容 / selection。
- * - 保存诊断视图（M3 T4 B3a-2，r0 §3.8）：`save` 字段只由 `publishSaveView` 写入，不触碰会话。
+ * - 保存诊断视图（M3 T4 B3a-2，r0 §3.8）：`save` 字段由 `publishSaveView` 写入，不触碰会话；换文档时由 `commitSession` 同次清空
+ *   （总方案 §19.1「换文档清空」）。
  * - 格式层只经 renderer-safe parse façade（`src/formats/jcxParse.ts`）。
  */
 
@@ -44,10 +45,11 @@ export interface OpenView {
 }
 
 /** 编辑器的展示视图（T3a 中尚无界面呈现，状态栏在 T3b）。 */
-/** 保存诊断视图（M3 T4 B3a-2，r0 §3.8）：独立于编辑器轻提示的单槽位；只由保存控制器与诊断区的「知道了」写入。 */
-export interface SaveView {
-  readonly message: SaveMessage | null;
-}
+/** 保存诊断视图（M3 T4 B3a-2，r0 §3.8）：独立于编辑器轻提示的单槽位；由保存控制器与诊断区的「知道了」写入，换文档时清空。 */
+export type SaveView =
+  | { readonly message: null }
+  /** `sourceVersion`：这条提示所对应的源码版本（已捕获源码的为捕获时的版本，不论写入成败；否则为提示时的当前版本）；当前版本与之不同即「再编辑后」。 */
+  | { readonly message: SaveMessage; readonly sourceVersion: number };
 
 export interface EditorView {
   readonly composing: boolean;
@@ -112,11 +114,14 @@ export const useMuseAppStore = create<MuseAppState>((set) => {
   };
 });
 
-/** 提交一个已激活的会话（Open / demo）：会话、空历史、空选中、授权状态、派生字段与编辑视图在同一次 `set()` 中替换。 */
+/**
+ * 提交一个已激活的会话（Open / demo）：会话、空历史、空选中、授权状态、派生字段与编辑视图在同一次 `set()` 中替换；
+ * 上一份文档的保存提示同次清空（总方案 §19.1），不会对新文档显示「当前文档已切换到该文件」。
+ */
 export function commitSession(session: DocumentSession, capabilityTrust: CapabilityTrust): void {
   const derived = derive(session);
   const core = initialEditorCore(session);
-  useMuseAppStore.setState({ session, history: core.history, selection: core.selection, capabilityTrust, ...derived, editor: IDLE_EDITOR });
+  useMuseAppStore.setState({ session, history: core.history, selection: core.selection, capabilityTrust, ...derived, editor: IDLE_EDITOR, save: IDLE_SAVE });
 }
 
 export type StoreWriteRejection =
@@ -230,6 +235,11 @@ export function publishOpenView(view: OpenView): void {
 /** 保存诊断视图；不触碰会话。 */
 export function publishSaveView(view: SaveView): void {
   useMuseAppStore.setState({ save: view });
+}
+
+/** 保存提示之后源码是否又变过（总方案 §19.1「再编辑后标『上次保存时』」）；没有提示时为 false。 */
+export function saveViewOutdated(state: Pick<MuseAppState, 'save' | 'session'>): boolean {
+  return state.save.message !== null && state.save.sourceVersion !== state.session.sourceVersion;
 }
 
 export type BeginFileOperationResult =
