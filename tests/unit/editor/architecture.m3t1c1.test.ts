@@ -180,7 +180,8 @@ describe('M3 T1c-1 架构守卫 —— smoke 复用同一份安全接线', () =>
     expect(runner).toContain('const production = mode.startsWith(PRODUCTION_MODE_PREFIX) || mode.startsWith(UI_MODE_PREFIX);');
     expect(runner).toContain("mode === 'ui.win-unc' ? uncPath(productionPage) : production ? productionPage : local");
     // M3 T3b（G11）：菜单 / 按键用例同样运行在生产 renderer 上。
-    expect(smoke('smokeMain.entry.ts')).toContain('const productionRenderer = [...PRODUCTION_CASES, ...UI_CASES, ...EDITING_CASES, ...EDITING_INPUT_CASES, ...EDITING_GATE_CASES].some((item) => item.id === config.mode);');
+    // M3 T4 B4：React 根卸载用例同样运行在生产 renderer 上。
+    expect(smoke('smokeMain.entry.ts')).toContain('const productionRenderer = [...PRODUCTION_CASES, ...UI_CASES, ...EDITING_CASES, ...EDITING_INPUT_CASES, ...EDITING_GATE_CASES, ...ROOT_UNMOUNT_CASES].some((item) => item.id === config.mode);');
   });
 
   it('威胁对照与生产 renderer 用例都真正注册进 smoke（不能只留在清单里）', () => {
@@ -189,7 +190,7 @@ describe('M3 T1c-1 架构守卫 —— smoke 复用同一份安全接线', () =>
     expect(security).toContain('[prodRendererLoads, prodPopupDenied, prodSubframeBlocked, prodInlineScriptBlocked, prodNavigationBlocked]');
     const entry = smoke('smokeMain.entry.ts');
     expect(entry).toContain('...SENDER_CASES, ...SECURITY_MATRIX_CASES, ...DIALOG_CASES]');
-    expect(entry).toContain('const isolated = [...ISOLATED_CASES, ...PRODUCTION_CASES, ...UI_CASES, ...EDITING_CASES, ...EDITING_INPUT_CASES, ...EDITING_GATE_CASES].find((item) => item.id === config.mode);');
+    expect(entry).toContain('const isolated = [...ISOLATED_CASES, ...PRODUCTION_CASES, ...UI_CASES, ...EDITING_CASES, ...EDITING_INPUT_CASES, ...EDITING_GATE_CASES, ...ROOT_UNMOUNT_CASES].find((item) => item.id === config.mode);');
   });
 });
 
@@ -268,6 +269,11 @@ describe('M3 T1c-1 架构守卫 —— 判定不放宽', () => {
       'ui.guard-open-cancel',
       // M3 T4 B4 UI 定点修复：保存入口与保存提示的布局；只追加，期望 PASS。
       'ui.save-layout',
+      // M3 T4 B4：React 根卸载后的保存、守卫与关窗保护；只追加，期望一律 PASS。
+      'ui.root-unmount-dirty',
+      'ui.root-unmount-guard',
+      // M3 T4 B4：组字中由程序触发保存；只追加，期望一律 PASS。
+      'ui.save-composing',
     ]);
     const special: Readonly<Record<string, unknown>> = {
       'ui.win-unc': { win32: 'pass-or-unverified' },

@@ -35,6 +35,7 @@ import { EDITING_GATE_CASES } from './casesEditingGate';
 import { EDITING_INPUT_CASES } from './casesEditingInput';
 import { ENVIRONMENT_CASES } from './casesEnvironment';
 import { NAVIGATION_CASES } from './casesNavigation';
+import { ROOT_UNMOUNT_CASES } from './casesRootUnmount';
 import { ISOLATED_CASES } from './casesIsolated';
 import { PRODUCTION_CASES, SECURITY_MATRIX_CASES } from './casesSecurity';
 import { SAVE_CASES } from './casesSave';
@@ -162,8 +163,8 @@ async function main(): Promise<number> {
   const clock = createTestClock();
   const scheduler = createManualScheduler(clock);
   const tokenFaults = createTokenFaults();
-  const isolated = [...ISOLATED_CASES, ...PRODUCTION_CASES, ...UI_CASES, ...EDITING_CASES, ...EDITING_INPUT_CASES, ...EDITING_GATE_CASES].find((item) => item.id === config.mode);
-  const productionRenderer = [...PRODUCTION_CASES, ...UI_CASES, ...EDITING_CASES, ...EDITING_INPUT_CASES, ...EDITING_GATE_CASES].some((item) => item.id === config.mode);
+  const isolated = [...ISOLATED_CASES, ...PRODUCTION_CASES, ...UI_CASES, ...EDITING_CASES, ...EDITING_INPUT_CASES, ...EDITING_GATE_CASES, ...ROOT_UNMOUNT_CASES].find((item) => item.id === config.mode);
+  const productionRenderer = [...PRODUCTION_CASES, ...UI_CASES, ...EDITING_CASES, ...EDITING_INPUT_CASES, ...EDITING_GATE_CASES, ...ROOT_UNMOUNT_CASES].some((item) => item.id === config.mode);
   // 激活应答扣留只包装交给生产 registerOpenIpc 的 registrar（M3 T1c-2）；未布置时完全透明。
   const faults = createActivationFaults();
   const realChooser = createOpenPathChooser((parent: BrowserWindow, options) => dialog.showOpenDialog(parent, options));
