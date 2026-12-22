@@ -13,8 +13,9 @@
  */
 
 import { isSourceDirty } from '../../editor/session/derive';
-import { saveMessageText } from './save/saveMessages';
-import { useMuseAppStore } from './store';
+import { saveDiagnosticsText } from './save/saveMessages';
+import type { SaveMessage } from './save/saveMessages';
+import { saveViewOutdated, useMuseAppStore } from './store';
 
 export interface ErrorReporterDeps {
   readonly log: (message: string, error: unknown) => void;
@@ -55,6 +56,16 @@ export function fatalNoticeText(dirty: boolean): string {
   return dirty
     ? `${head}当前有未保存的修改：可以用菜单「保存」或「另存为」保存，或用菜单撤销回到未修改状态，再关闭窗口。`
     : `${head}当前没有未保存的修改，可以关闭窗口后重新打开。`;
+}
+
+/**
+ * 致命提示中的保存结果文案；没有可显示的结果时为 null。
+ * - `before`：提示出现时已有的保存提示。崩溃之前的旧结果（例如「已保存」）不与「当前有未保存的修改」同时出现（H-8）。
+ * - 结果之后源码又变过（例如保存后用菜单撤销）时与诊断区同样标「上次保存时」（总方案 §19.1）。
+ */
+export function fatalSaveText(state: Parameters<typeof saveViewOutdated>[0], before: SaveMessage | null): string | null {
+  const { message } = state.save;
+  return message === null || message === before ? null : saveDiagnosticsText(message, saveViewOutdated(state));
 }
 
 export interface FatalNoticeDeps<E extends { textContent: string | null }> {
@@ -122,12 +133,10 @@ const showMuseFatalNotice = createFatalNotice({
     });
   },
   subscribeSave: (listener) => {
-    // 只显示提示出现之后的保存结果：崩溃之前的旧结果（例如「已保存」）不与「当前有未保存的修改」同时出现（H-8）。
     const before = useMuseAppStore.getState().save.message;
     listener(null);
     return useMuseAppStore.subscribe((state) => {
-      const { message } = state.save;
-      listener(message === null || message === before ? null : saveMessageText(message));
+      listener(fatalSaveText(state, before));
     });
   },
 });

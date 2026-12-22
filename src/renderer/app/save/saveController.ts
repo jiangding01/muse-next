@@ -62,7 +62,8 @@ export interface SaveControllerDeps {
   readonly saveEnabled: () => boolean;
   readonly schedule: (delayMs: number, task: () => void) => () => void;
   readonly report: (error: unknown, context: string) => void;
-  readonly publish: (message: SaveMessage) => void;
+  /** `sourceVersion`：提示所对应的源码版本（见 `messageVersion`）。 */
+  readonly publish: (message: SaveMessage, sourceVersion: number) => void;
 }
 
 export interface SaveController {
@@ -100,6 +101,7 @@ interface Captured {
   readonly documentId: number;
   readonly op: FileOperation;
   readonly source: string;
+  readonly sourceVersion: number;
 }
 
 export function createSaveController(deps: SaveControllerDeps): SaveController {
@@ -151,6 +153,12 @@ export function createSaveController(deps: SaveControllerDeps): SaveController {
         if (sink !== null) sink.resolve(saveResultOf(sink.documentId, outcome));
       }
     }
+  }
+
+  /** 已捕获源码的提示对应捕获时的版本（保存期间继续输入 → 提示一出现就已过时）；未捕获或文档已换时对应当前版本。 */
+  function messageVersion(): number {
+    const { session } = useMuseAppStore.getState();
+    return captured !== null && captured.documentId === session.documentId ? captured.sourceVersion : session.sourceVersion;
   }
 
   function saveResultOf(documentId: number, outcome: SaveMessage | null): SaveResult {
@@ -236,7 +244,7 @@ export function createSaveController(deps: SaveControllerDeps): SaveController {
       dispatch({ type: 'aborted', txn, committed: false, ticket: null });
       return;
     }
-    captured = { documentId: begun.documentId, op: begun.op, source: begun.capturedSource };
+    captured = { documentId: begun.documentId, op: begun.op, source: begun.capturedSource, sourceVersion: session.sourceVersion };
     const base = { capabilityId, documentId: begun.documentId, source: begun.capturedSource };
     const request = kind === 'save' ? { ...base, encoding: session.writeEncoding } : { ...base, encoding: current.encoding, sourceCapabilityId: current.sourceCapabilityId };
     invoke(() => deps.bridge().saveDocument(request)).then(
@@ -344,7 +352,7 @@ export function createSaveController(deps: SaveControllerDeps): SaveController {
         if (!settled.ok) {
           finishFileOperation(captured.documentId, captured.op, false);
           last = { kind: 'result-not-applied' };
-          deps.publish(last);
+          deps.publish(last, messageVersion());
           return;
         }
         if (effect.downgrade) downgradeCapabilityTrust();
@@ -389,7 +397,7 @@ export function createSaveController(deps: SaveControllerDeps): SaveController {
         const message: SaveMessage =
           effect.message.kind === 'saved-as' && entry?.toUtf8 === true ? { kind: 'saved-as-utf8', displayName: effect.message.displayName } : effect.message;
         last = message;
-        deps.publish(message);
+        deps.publish(message, messageVersion());
         return;
       }
     }
@@ -406,7 +414,7 @@ export function createSaveController(deps: SaveControllerDeps): SaveController {
       if (granted === null) {
         // 先交付守卫的结果：提示抛错也不能让守卫停在「保存中」、永久占住 Open 的租约。
         within?.resolve({ ok: false, clean: false });
-        deps.publish({ kind: 'busy' });
+        deps.publish({ kind: 'busy' }, session.sourceVersion);
         return;
       }
       lease = granted;
@@ -469,7 +477,7 @@ export const museSaveController: SaveController = createSaveController({
     };
   },
   report: reportEditorError,
-  publish: (message) => {
-    publishSaveView({ message });
+  publish: (message, sourceVersion) => {
+    publishSaveView({ message, sourceVersion });
   },
 });

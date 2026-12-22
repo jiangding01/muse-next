@@ -161,9 +161,9 @@ function world() {
       };
     },
     report: (error) => reported.push(error instanceof Error ? error.message : String(error)),
-    publish: (message) => {
+    publish: (message, sourceVersion) => {
       messages.push(message);
-      publishSaveView({ message });
+      publishSaveView({ message, sourceVersion });
     },
   });
 
