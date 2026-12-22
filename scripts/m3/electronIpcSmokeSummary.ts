@@ -143,6 +143,11 @@ export const SMOKE_CASES: readonly CaseSpec[] = [
   isolated('ui.guard-open-cancel', ALL_PASS),
   // M3 T4 B4 UI 定点修复：保存入口与保存提示的布局（真实 DOM）。
   isolated('ui.save-layout', ALL_PASS),
+  // M3 T4 B4：React 根卸载后的保存、守卫与关窗保护（真实根卸载，结果经致命提示呈现）。
+  isolated('ui.root-unmount-dirty', ALL_PASS),
+  isolated('ui.root-unmount-guard', ALL_PASS),
+  // M3 T4 B4：组字中由程序触发保存（合成组字 + 真实菜单回调，不是物理输入法验收）。
+  isolated('ui.save-composing', ALL_PASS),
 ];
 
 export const RESULT_PREFIX = 'MUSE_IPC_SMOKE_RESULT ';

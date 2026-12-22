@@ -24,7 +24,7 @@ import { deferred, delay, waitFor } from './harness';
 import { isRecord } from './replies';
 import type { RejectFault } from './ipcFaults';
 import { diskFacts, saveDir, scoreFile } from './casesSave';
-import { editorWindow, focusSource, pressKey, readEditor, waitEditor, waitPage } from './casesEditingInput';
+import { cdp, editorWindow, focusSource, pressKey, readEditor, waitEditor, waitPage } from './casesEditingInput';
 import type { SmokeWindow } from './windows';
 
 interface UiDoc {
@@ -420,6 +420,10 @@ export async function waitSave(window: SmokeWindow, kind: string, timeoutMs: num
   return last;
 }
 
+/** 保存诊断区实际显示的 [种类, 是否过时, 文案]；没有提示时为 null（总方案 §19.1）。 */
+const READ_SAVE_NOTICE = `(() => { const d = document.querySelector('.save-diagnostics');
+  return d === null ? null : [d.getAttribute('data-save-message'), d.getAttribute('data-save-outdated'), d.querySelector('span')?.textContent ?? '']; })()`;
+
 /** 清空保存诊断区（点击产品的「知道了」）。 */
 export async function dismissSave(window: SmokeWindow): Promise<void> {
   await window.call(`(() => { document.querySelector('.save-diagnostics button')?.click(); return true; })()`);
@@ -538,6 +542,13 @@ const uiSaveWhileTyping: IsolatedCase = {
     expectEqual(problems, 'disk holds the captured source', await readFile(x.path, 'utf8'), captured);
     expectEqual(problems, 'still dirty after save (M18)', doc?.dirty, true);
     expectTrue(problems, 'renderer kept the later input', doc?.value.endsWith('ab') === true);
+    // §19.1：结果对应捕获值，其后又有输入 → 标明「上次保存时」；再保存一次后提示重新对应当前内容。
+    const name = saved?.name ?? '';
+    expectEqual(problems, 'notice marked as from the last save', await readDom(x.window, READ_SAVE_NOTICE), ['saved', 'true', `上次保存时：已保存 ${name}。`]);
+    await dismissSave(x.window);
+    expectTrue(problems, 'save menu clicked again', clickMenu('save', x.window.win));
+    await waitSave(x.window, 'saved', 8_000);
+    expectEqual(problems, 'notice current after saving again', await readDom(x.window, READ_SAVE_NOTICE), ['saved', 'false', `已保存 ${name}。`]);
     return verdict(problems);
   },
 };
@@ -768,10 +779,13 @@ const uiGuardOpenSave: IsolatedCase = {
     await delay(300);
     expectEqual(problems, 'focus stays in the editor when asked again', await readDom(x.window, READ_FOCUS), 'source-editor');
     const latestAfterResave = (await readEditor(x.window))?.value ?? '';
+    expectEqual(problems, 'save notice shown before replacement', (await readSave(x.window))?.message, 'saved');
     expectTrue(problems, 'save chosen again', await chooseGuard(x.window, 'save'));
     // 先保存（复用 Open 的租约），保存成功且 clean 之后才进入 Open 的对话框并替换。
     const replaced = await waitUi(x.window, (doc) => doc.phase === 'idle' && doc.documentId !== x.opened?.documentId && doc.trust === 'trusted', 15_000);
     expectTrue(problems, 'replaced by the chosen file after saving', replaced !== null && replaced.documentId !== x.opened?.documentId);
+    // §19.1「换文档清空」：上一份文档的保存提示不留给新文档。
+    expectEqual(problems, 'save notice cleared by the replacement', await readDom(x.window, READ_SAVE_NOTICE), null);
     expectEqual(problems, 'X on disk holds the latest source (typed while asking and while saving)', await readFile(x.path, 'utf8'), latestAfterResave);
     expectEqual(problems, 'typing while asking and while saving both kept', [latest === `${x.typed}h`, latestAfterResave === `${x.typed}hm`], [true, true]);
     expectEqual(problems, 'chooser called once (after the save)', ctx.chooser.calls.length, x.chooserCalls + 1);
@@ -968,6 +982,57 @@ const uiWinUnc: IsolatedCase = {
   },
 };
 
+/** 测试侧页面脚本：记录源码面板上的 compositionend / blur（事件名、data、是否发生在脚本调用的 blur() 之内）；不拦截事件，blur() 原样转调。 */
+const RECORD_COMPOSITION = `(() => { const ta = document.querySelector('.source-editor'); const log = []; window.__b4ImeLog = log; let scripted = false;
+  const blur = HTMLElement.prototype.blur;
+  HTMLElement.prototype.blur = function () { scripted = true; try { return blur.call(this); } finally { scripted = false; } };
+  for (const type of ['compositionend', 'blur']) ta.addEventListener(type, (event) => log.push([type, event.data ?? null, scripted]), true);
+  return true; })()`;
+
+/**
+ * M3 T4 B4（R5）：组字中由程序触发保存。经 main 真实菜单回调派发 Save（不经鼠标，输入法不会先自行结束组字），产品让源码面板失焦，
+ * 真实 Chromium 随之派发 compositionend，提交后的文字进入本次保存。
+ * 组字由 CDP 合成：这是程序化入口测试，**不是**物理输入法验收，也不证明 Cmd+S 在组字中能到达菜单。
+ */
+const uiSaveComposing: IsolatedCase = {
+  id: 'ui.save-composing',
+  realDialog: false,
+  timeoutMs: 30_000,
+  run: async (ctx) => {
+    const problems: string[] = [];
+    const x = await editableFile(ctx);
+    expectTrue(problems, 'editable window with X opened', x.ready);
+    const initial = await readEditor(x.window);
+    const original = initial?.value ?? '';
+    const v0 = initial?.sourceVersion ?? 0;
+    const facts = await diskFacts(x.path);
+    const writesBefore = ctx.writeGate.calls('openExclusive');
+    expectTrue(problems, 'caret at the end', await focusSource(x.window, original.length));
+    expectEqual(problems, 'recorder installed', await readDom(x.window, RECORD_COMPOSITION), true);
+    await cdp(x.window.win, 'Input.imeSetComposition', { text: 'ni', selectionStart: 2, selectionEnd: 2 });
+    await cdp(x.window.win, 'Input.imeSetComposition', { text: 'nihao', selectionStart: 5, selectionEnd: 5 });
+    // 前提：组字文字只在 DOM 中；会话未变、仍 clean，磁盘未写。组字结束之前就判断 dirty 会得到「没有需要保存的修改」。
+    const composing = await readEditor(x.window);
+    expectEqual(problems, 'composing: only the DOM changed', [composing?.value, composing?.sourceVersion, composing?.dirty], [`${original}nihao`, v0, false]);
+    expectEqual(problems, 'composing: no compositionend or blur yet', await readDom(x.window, 'window.__b4ImeLog'), []);
+    expectEqual(problems, 'composing: X untouched', await diskFacts(x.path), facts);
+    // 只记录、不判定：页面没有系统焦点时 Chromium 可能不派发 blur 事件；下面的事件断言失败时据此区分环境与产品问题。
+    const pageFocused = await readDom(x.window, 'document.hasFocus()');
+
+    expectTrue(problems, 'save menu item invoked while composing', clickMenu('save', x.window.win));
+    const saved = await waitSave(x.window, 'saved', 8_000);
+    expectEqual(problems, 'saved', saved?.message, 'saved');
+    // 探针实测（macOS，Electron 44.3.0）：compositionend 在脚本触发的 blur() 之内同步派发，先于 blur 事件，且恰一次。
+    expectEqual(problems, 'programmatic blur ended the composition with its text', await readDom(x.window, 'window.__b4ImeLog'), [['compositionend', 'nihao', true], ['blur', null, true]]);
+    // 组字文字恰好一次进入会话并写盘：磁盘 = 编辑区，一个事务，一次写入。
+    expectEqual(problems, 'disk holds the composed text once', await readFile(x.path, 'utf8'), `${original}nihao`);
+    const after = await readEditor(x.window);
+    expectEqual(problems, 'one transaction, clean', [after?.value, after?.sourceVersion, after?.dirty], [`${original}nihao`, v0 + 1, false]);
+    expectEqual(problems, 'exactly one disk write (openExclusive)', ctx.writeGate.calls('openExclusive') - writesBefore, 1);
+    return verdict(problems, { platform: process.platform, emulated: process.platform !== 'darwin', pageFocused });
+  },
+};
+
 /** 生产 UI 用例：每个占一个独立子进程，runner 以 `ui.` 前缀识别并让该子进程的可信页面指向生产 renderer。 */
 export const UI_CASES: readonly IsolatedCase[] = [
   uiOpenCommit,
@@ -993,4 +1058,6 @@ export const UI_CASES: readonly IsolatedCase[] = [
   uiGuardOpenCancel,
   // M3 T4 B4 UI 定点修复：保存入口与保存提示的布局。
   uiSaveLayout,
+  // M3 T4 B4：组字中由程序触发保存（R5）。
+  uiSaveComposing,
 ];
