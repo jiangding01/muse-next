@@ -1,7 +1,9 @@
 name: CI
 
+# push 只监听 main：开着 PR 的分支由 pull_request 触发，避免同一提交跑两遍、多占一台 macOS runner。
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
