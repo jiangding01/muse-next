@@ -292,7 +292,7 @@ npm ci
 | `npm run dev` | 启动 Electron + Vite 开发环境 | 否 |
 | `npm run make` | 打包本地可分发产物（当前打包流程未验证：`npm run package` 未产出应用、renderer 输出路径与 main 加载路径错位，见 `HANDOFF.md` §30.1「M3 T1c-3 实际状态」） | 否 |
 
-**CI**：`.github/workflows/ci.yml` 在 `macOS-latest` / `windows-latest` /
+**CI**：推送到 `main` 或有 PR 时触发（没开 PR 的分支推送后不会自动运行）。`.github/workflows/ci.yml` 在 `macOS-latest` / `windows-latest` /
 `ubuntu-latest` 三平台矩阵上依次跑 `npm ci` → `npm run typecheck` → `npm test` →
 `npm run check:renderer-bundle`（renderer 生产产物检查）→
 `npm run test:electron-codec`（Electron runtime codec probe：用例 id 清单、计数、关键向量不得 skip、确实在 Electron 中运行，
