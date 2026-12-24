@@ -128,6 +128,9 @@ export const SMOKE_CASES: readonly CaseSpec[] = [
   matrix('open.activation-lost-reject-lost'),
   matrix('save-as.dialog-returns-after-reload'),
   matrix('save.late-release-after-reset'),
+  // M3 T4 B5：W-DISK 的目标只读与目标被占用（POSIX 的 rename 不受占用影响，后者只在 Windows）。
+  matrix('save.readonly-refused'),
+  matrix('save.target-busy', { win32: 'pass' }),
   // M3 T4 B3a-1：R20 送达门的 Open 部分（生产 renderer，reject 应答 swallow / hold）；Save / Save As 部分属 B3a-2。
   isolated('ui.open-activation-lost-ledger', ALL_PASS),
   isolated('ui.open-reject-gate', ALL_PASS),

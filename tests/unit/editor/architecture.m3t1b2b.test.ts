@@ -153,6 +153,8 @@ describe('M3 T1b-2b-1 架构守卫 —— smoke 复用生产实现', () => {
         // M3 T4 B2（G-6）：保存与保存故障注入用例（只追加）。
         'casesSave.ts',
         'casesSaveFaults.ts',
+        // M3 T4 B5：目标只读与目标被占用的拒绝用例（只追加）。
+        'casesSaveRefusals.ts',
         'casesSecurity.ts',
         'casesSender.ts',
         'casesUi.ts',
