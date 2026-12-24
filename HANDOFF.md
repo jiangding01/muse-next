@@ -2,7 +2,7 @@
 
 > 面向后续实现 Agent 的项目交接文档  
 > 项目代号：`muse-next`  
-> 当前阶段：**M0–M1.8 已封板；M2 Notation Rendering T0–T9 已全部完成（Chord / Jianpu / TAB / Staff 四种记谱可渲染 + T8 render matrix 契约测试 + T9 文档封板），✅ 2026-09-22 封板（原始 seal CI run 35700198783；T8.1 post-seal 契约收紧 run 35702615344；当前 HEAD run 35702885112 三平台全绿）；UI 设计 Brief 已完成（`docs/UI_DESIGN_BRIEF.md` v1.3.8）；M2.5 Score System Layout 方案冻结为 v1.0，**T0 已完成（2026-10-04，`6e5a532` + 命名修订 `3f5b48c`），T1 声部视觉分组已完成（`2b9882c`），T2 跨声部 measure identity 已完成（`218d143`），T2.1 小节错位锁存已完成（`9037351`），T3 共享小节时间轴已完成（`7ee1e27`），T3.5 TAB / 简谱节奏刻印已完成（`d2486aa`），T4 公共几何编排已完成（2026-10-05，`9661810`），T5 三个 voice layout 的外部几何适配已完成（2026-10-05，`ed4ea88`），均三平台 CI 全绿；T5.S VexFlow shared timing spike 已完成（2026-10-05，结论 `feasible-with-cost` / no adapter merged，M2.5 只承诺 Staff tier 1）；T6 和弦图层水平规划已完成（2026-10-05，`c74094e`）；T8 最终系统纵向编排已完成（2026-10-05，`b513261`）；T9a 页面模型已完成（2026-10-05，`49b0e11`）；T9b renderer system 化已完成（2026-10-05，`9eb5722`）；T9b.S Staff 纵向需求已完成（2026-10-06，`17efec3`，T9b 与 T9c 之间插入的 pre-seal 阶段）；T9c A0 seal coverage 测试加固已完成（2026-10-06，`2c2634c`）；T9c.P 简谱歌词 / 弧线横向锚点补丁已完成（2026-10-06，code `1e7fb1c` + docs `42fb4df`，T9c Stage A 第一次 final smoke 发现行首歌词左侧不可达后插入）；T9c Stage A ✅ COMPLETE（validation base `42fb4df`，docs `9a1fd5d`，CI run 37452773013 attempt 1 completed / success，macOS / Windows / Ubuntu 全部 success；见 §30.1「M2.5 T9c Stage A 实际状态」与 `docs/VALIDATION.md`）——**M2.5 ✅ SEALED**（2026-10-06，Stage B final seal `30395fe` `docs: seal M2.5 Score System Layout`，CI run 37457437828 attempt 1，macOS / Windows / Ubuntu 全部 success）；**M3.P0 Editor Core Planning ✅ SEALED**（2026-10-07，`docs/M3_EDITOR_CORE_PLAN.md` v5，`c046260`，CI run 37513609019 三平台 success，见 §30.1「M3.P0 实际状态」）；**M3 T0 纯核心契约 ✅ SEALED**（2026-10-09，`bee1224`，CI run 37944766436 attempt 1 三平台 success，见 §30.1「M3 T0 实际状态」）；**M3 T1a 文件编解码边界 ✅ SEALED**（2026-10-10，code `cbba29c` / CI run 38035446020；docs seal `2cd118a` / CI run 38037437600，见 §30.1「M3 T1a 实际状态」）；**M3 T1b Open 能力激活与真实窗口 IPC ✅ SEALED**（2026-10-11 docs-only seal `bb9231d`，CI run 38151844787 attempt 1 三平台 success，2026-10-12 补记；T1b-1 `104b8e0` / CI run 38040120314、T1b-2a `b198bb1` / 38044009269、T1b-2a′ `1bb9755` / 38047444068、T1b-2b-1 code `158114d` / 38148415852，合并 main `1eb2289` / main CI run 38149886220，见 §30.1「M3 T1b 整体实际状态」）；**M3 T1c / M3 T1 整体 ✅ SEALED**（2026-10-12 docs-only seal `05359f0`，CI run 38233013156 attempt 1 三平台 success，2026-10-14 补记；按 2026-10-12 用户批准的**修订后阶段 Seal Gate**：macOS 真实 GUI 人工辅助验收 + Windows / Ubuntu 以三平台 CI 为阶段依据，**Windows / Ubuntu 真实 GUI 人工验收未执行**，是对应平台产品发布前的强制硬门，见 §30.1「M3 T1c-3 实际状态」）；Preflight r2 已裁决（三阶段 B′），**T1c-1 窗口安全加固代码验收通过**（2026-10-12，`b79172e`，CI run 38215803880 attempt 1 三平台 success；不封板，见 §30.1「M3 T1c-1 实际状态」）；**T1c-2 会话迁移与新 Open IPC 切换代码验收通过**（2026-10-12，`d8cb04e`，CI run 38220816649 attempt 1 三平台 success；旧 `muse:open-score` 已原子删除；不封板，见 §30.1「M3 T1c-2 实际状态」）；**T1c-3 人工验收按修订标准完成**（2026-10-12；macOS M1–M6 PASS、M7 N/A（系统模态阻止）、M8 PASS、M9 不适用）；**构建 / 打包问题 F1（renderer 输出路径错位）与 F2（`npm run package` 退出码 0 却无应用）待解决**（M3 整体 package smoke / Seal 前必须解决）；**M3 T2 History Core ✅ SEALED**（2026-10-14，code `1b2a1cf` / CI run 38559027099；docs-only seal `5363d38` / CI run 38562968395 三平台 success，见 §30.1「M3 T2 实际状态」）；**M3 T3a 编辑状态、历史接线与解析调度：实现与 CI Gate PASS，已合并 main**（2026-10-21，功能提交 `ffd37c9` / CI run 39581666437，PR #1 rebase 合并为 `087dc36` / main CI run 39585682584，均三平台 success；GPT r3b 独立复核 PASS；T3a 合并时源码面板在所有平台仍为只读，见 §30.1「M3 T3a 实际状态」）；**M3 T3b 菜单命令桥、快捷键与编辑状态栏：实现与三平台 CI 通过，已合并 main**（2026-10-23，功能提交 `6bf8faf` / CI run 39924238908，PR #2（PR CI 39925209353）rebase 合并为 `dfd3fcf` / main CI run 39928586564，三平台 success；GPT 复核 Conditional PASS 后授权合并；T3b 合并时源码面板在所有平台仍为只读，见 §30.1「M3 T3b 实际状态」）；**M3 T3c 源码编辑、输入法与写回：实现完成，已合并 main**（2026-10-26，功能提交 `d18dcb6`，PR #3（PR CI 40307209387）rebase 合并为 `ac21ffd` / main CI run 40308679683，三平台 success；Q8（macOS：Q8-B′、Q8-b(i)）与 Q9（Q9-A、Q9-S1）已裁决；Gate B1 PASS WITH DOCUMENTED EXCEPTIONS（仅限 macOS 15.3.2 实机）、B2 / B3 PASS；**macOS 开放源码编辑，Windows / Linux 源码面板保持只读**，见 §30.1「M3 T3c 实际状态 / T3 macOS Scope Seal Candidate」）；**T3（macOS 源码编辑范围）✅ SEALED**（2026-10-29 Gate C docs-only seal `e414ba3`，main CI run 40838859596 attempt 2 三平台 success；attempt 1 仅 Windows 因 `[matrix] sandbox evidence missing` 判 FAIL、用例 0 失败，重跑通过；2026-11-02 补记，仅 macOS 范围）；**T3 跨平台完整范围 NOT SEALED**（G4-Windows / G4-Linux 未验收）；**M3 T4 Save / Save As：进行中**——Gate A / B1 / B2 / B3 均已 PASS（B3 含 B3a-1 / B3a-2 / B3b 逐批 PASS；macOS 本地验收范围；Gate B3 于 2026-10-30 签署，基线 `07f6052`，分支 `feat/m3-t4-save`）；分支已 push，Draft PR #5（2026-11-02 B3 完成后的受控远端交付，不代表 B5 启动）；PR CI 首轮 Ubuntu / Windows 各 1 个 smoke 用例失败，经授权做测试层定点修复 `a8c6059`（产品代码零改动）后 PR CI 三平台全绿（run 41401310945 / 41401315294）；**Gate B4（macOS 真实 GUI / 实机验收）PASS**（2026-12-23 用户裁决；组字中 Cmd+S 列为例外；head `e6f1af4`，PR CI run 51092988014 三平台 success）；PR #5 已合并 main（2026-12-23，`3ae2f31` / main CI run 51308936140 三平台 success）；**T4 尚未 SEALED**，B5（跨平台 W-DISK / 三平台定稿）2026-12-24 启动，PR #8 待三平台 CI、合并与裁决；**T5 NOT AUTHORIZED，T6–T9 NOT STARTED，整个 M3 未封板，产品正式发布未批准**（详见 §30 里程碑表、§30.1「M3.P0 实际状态」「M3 T0 实际状态」「M3 T1a 实际状态」「M3 T1b 整体实际状态」「M3 T1c-1 实际状态」「M3 T1c-2 实际状态」「M3 T1c-3 实际状态」「M3 T2 实际状态」「M3 T3a 实际状态」「M3 T3b 实际状态」「M3 T3c 实际状态 / T3 macOS Scope Seal Candidate」「M3 T4 实际状态（进行中）」、§69「当前明确的下一任务」）
+> 当前阶段：**M0–M1.8 已封板；M2 Notation Rendering T0–T9 已全部完成（Chord / Jianpu / TAB / Staff 四种记谱可渲染 + T8 render matrix 契约测试 + T9 文档封板），✅ 2026-09-22 封板（原始 seal CI run 35700198783；T8.1 post-seal 契约收紧 run 35702615344；当前 HEAD run 35702885112 三平台全绿）；UI 设计 Brief 已完成（`docs/UI_DESIGN_BRIEF.md` v1.3.8）；M2.5 Score System Layout 方案冻结为 v1.0，**T0 已完成（2026-10-04，`6e5a532` + 命名修订 `3f5b48c`），T1 声部视觉分组已完成（`2b9882c`），T2 跨声部 measure identity 已完成（`218d143`），T2.1 小节错位锁存已完成（`9037351`），T3 共享小节时间轴已完成（`7ee1e27`），T3.5 TAB / 简谱节奏刻印已完成（`d2486aa`），T4 公共几何编排已完成（2026-10-05，`9661810`），T5 三个 voice layout 的外部几何适配已完成（2026-10-05，`ed4ea88`），均三平台 CI 全绿；T5.S VexFlow shared timing spike 已完成（2026-10-05，结论 `feasible-with-cost` / no adapter merged，M2.5 只承诺 Staff tier 1）；T6 和弦图层水平规划已完成（2026-10-05，`c74094e`）；T8 最终系统纵向编排已完成（2026-10-05，`b513261`）；T9a 页面模型已完成（2026-10-05，`49b0e11`）；T9b renderer system 化已完成（2026-10-05，`9eb5722`）；T9b.S Staff 纵向需求已完成（2026-10-06，`17efec3`，T9b 与 T9c 之间插入的 pre-seal 阶段）；T9c A0 seal coverage 测试加固已完成（2026-10-06，`2c2634c`）；T9c.P 简谱歌词 / 弧线横向锚点补丁已完成（2026-10-06，code `1e7fb1c` + docs `42fb4df`，T9c Stage A 第一次 final smoke 发现行首歌词左侧不可达后插入）；T9c Stage A ✅ COMPLETE（validation base `42fb4df`，docs `9a1fd5d`，CI run 37452773013 attempt 1 completed / success，macOS / Windows / Ubuntu 全部 success；见 §30.1「M2.5 T9c Stage A 实际状态」与 `docs/VALIDATION.md`）——**M2.5 ✅ SEALED**（2026-10-06，Stage B final seal `30395fe` `docs: seal M2.5 Score System Layout`，CI run 37457437828 attempt 1，macOS / Windows / Ubuntu 全部 success）；**M3.P0 Editor Core Planning ✅ SEALED**（2026-10-07，`docs/M3_EDITOR_CORE_PLAN.md` v5，`c046260`，CI run 37513609019 三平台 success，见 §30.1「M3.P0 实际状态」）；**M3 T0 纯核心契约 ✅ SEALED**（2026-10-09，`bee1224`，CI run 37944766436 attempt 1 三平台 success，见 §30.1「M3 T0 实际状态」）；**M3 T1a 文件编解码边界 ✅ SEALED**（2026-10-10，code `cbba29c` / CI run 38035446020；docs seal `2cd118a` / CI run 38037437600，见 §30.1「M3 T1a 实际状态」）；**M3 T1b Open 能力激活与真实窗口 IPC ✅ SEALED**（2026-10-11 docs-only seal `bb9231d`，CI run 38151844787 attempt 1 三平台 success，2026-10-12 补记；T1b-1 `104b8e0` / CI run 38040120314、T1b-2a `b198bb1` / 38044009269、T1b-2a′ `1bb9755` / 38047444068、T1b-2b-1 code `158114d` / 38148415852，合并 main `1eb2289` / main CI run 38149886220，见 §30.1「M3 T1b 整体实际状态」）；**M3 T1c / M3 T1 整体 ✅ SEALED**（2026-10-12 docs-only seal `05359f0`，CI run 38233013156 attempt 1 三平台 success，2026-10-14 补记；按 2026-10-12 用户批准的**修订后阶段 Seal Gate**：macOS 真实 GUI 人工辅助验收 + Windows / Ubuntu 以三平台 CI 为阶段依据，**Windows / Ubuntu 真实 GUI 人工验收未执行**，是对应平台产品发布前的强制硬门，见 §30.1「M3 T1c-3 实际状态」）；Preflight r2 已裁决（三阶段 B′），**T1c-1 窗口安全加固代码验收通过**（2026-10-12，`b79172e`，CI run 38215803880 attempt 1 三平台 success；不封板，见 §30.1「M3 T1c-1 实际状态」）；**T1c-2 会话迁移与新 Open IPC 切换代码验收通过**（2026-10-12，`d8cb04e`，CI run 38220816649 attempt 1 三平台 success；旧 `muse:open-score` 已原子删除；不封板，见 §30.1「M3 T1c-2 实际状态」）；**T1c-3 人工验收按修订标准完成**（2026-10-12；macOS M1–M6 PASS、M7 N/A（系统模态阻止）、M8 PASS、M9 不适用）；**构建 / 打包问题 F1（renderer 输出路径错位）与 F2（`npm run package` 退出码 0 却无应用）待解决**（M3 整体 package smoke / Seal 前必须解决）；**M3 T2 History Core ✅ SEALED**（2026-10-14，code `1b2a1cf` / CI run 38559027099；docs-only seal `5363d38` / CI run 38562968395 三平台 success，见 §30.1「M3 T2 实际状态」）；**M3 T3a 编辑状态、历史接线与解析调度：实现与 CI Gate PASS，已合并 main**（2026-10-21，功能提交 `ffd37c9` / CI run 39581666437，PR #1 rebase 合并为 `087dc36` / main CI run 39585682584，均三平台 success；GPT r3b 独立复核 PASS；T3a 合并时源码面板在所有平台仍为只读，见 §30.1「M3 T3a 实际状态」）；**M3 T3b 菜单命令桥、快捷键与编辑状态栏：实现与三平台 CI 通过，已合并 main**（2026-10-23，功能提交 `6bf8faf` / CI run 39924238908，PR #2（PR CI 39925209353）rebase 合并为 `dfd3fcf` / main CI run 39928586564，三平台 success；GPT 复核 Conditional PASS 后授权合并；T3b 合并时源码面板在所有平台仍为只读，见 §30.1「M3 T3b 实际状态」）；**M3 T3c 源码编辑、输入法与写回：实现完成，已合并 main**（2026-10-26，功能提交 `d18dcb6`，PR #3（PR CI 40307209387）rebase 合并为 `ac21ffd` / main CI run 40308679683，三平台 success；Q8（macOS：Q8-B′、Q8-b(i)）与 Q9（Q9-A、Q9-S1）已裁决；Gate B1 PASS WITH DOCUMENTED EXCEPTIONS（仅限 macOS 15.3.2 实机）、B2 / B3 PASS；**macOS 开放源码编辑，Windows / Linux 源码面板保持只读**，见 §30.1「M3 T3c 实际状态 / T3 macOS Scope Seal Candidate」）；**T3（macOS 源码编辑范围）✅ SEALED**（2026-10-29 Gate C docs-only seal `e414ba3`，main CI run 40838859596 attempt 2 三平台 success；attempt 1 仅 Windows 因 `[matrix] sandbox evidence missing` 判 FAIL、用例 0 失败，重跑通过；2026-11-02 补记，仅 macOS 范围）；**T3 跨平台完整范围 NOT SEALED**（G4-Windows / G4-Linux 未验收）；**M3 T4 Save / Save As + 替换守卫：Seal candidate（2026-12-24 Gate C docs-only seal，该提交合并后的 main CI 三平台 success 后为 ✅ SEALED）**——Gate A / B1 / B2 / B3 均已 PASS（B3 含 B3a-1 / B3a-2 / B3b 逐批 PASS；macOS 本地验收范围；Gate B3 于 2026-10-30 签署，基线 `07f6052`，分支 `feat/m3-t4-save`）；分支已 push，Draft PR #5（2026-11-02 B3 完成后的受控远端交付，不代表 B5 启动）；PR CI 首轮 Ubuntu / Windows 各 1 个 smoke 用例失败，经授权做测试层定点修复 `a8c6059`（产品代码零改动）后 PR CI 三平台全绿（run 41401310945 / 41401315294）；**Gate B4（macOS 真实 GUI / 实机验收）PASS**（2026-12-23 用户裁决；组字中 Cmd+S 列为例外，2026-12-24 追加接受 R12 拖放未完成为例外；head `e6f1af4`，PR CI run 51092988014 三平台 success）；PR #5 已合并 main（2026-12-23，`3ae2f31` / main CI run 51308936140 三平台 success）；**Gate B5（跨平台 W-DISK / 三平台定稿）PASS（2026-12-24 用户裁决；PR #8 合并为 `5b8a18d` / main CI run 51525955775 三平台 success）**；Windows / Linux 只有磁盘写入经 CI 自动化验证，**真实 GUI 未验收**；**T5 NOT AUTHORIZED，T6–T9 NOT STARTED，整个 M3 未封板，产品正式发布未批准**（详见 §30 里程碑表、§30.1「M3.P0 实际状态」「M3 T0 实际状态」「M3 T1a 实际状态」「M3 T1b 整体实际状态」「M3 T1c-1 实际状态」「M3 T1c-2 实际状态」「M3 T1c-3 实际状态」「M3 T2 实际状态」「M3 T3a 实际状态」「M3 T3b 实际状态」「M3 T3c 实际状态 / T3 macOS Scope Seal Candidate」「M3 T4 实际状态 / T4 Seal Candidate」、§69「当前明确的下一任务」）
 >
 > 核心目标：以现代 TypeScript 技术栈重建已停止维护的 **Muse Pro 2.70** 的核心能力，并优先恢复其 `.jcx` 乐谱格式、谱面渲染、编辑与播放能力。
 
@@ -1823,9 +1823,10 @@ PR #1 合并为 `087dc36` / main CI run 39585682584，三平台 success；当时
 PR #2 合并为 `dfd3fcf` / main CI run 39928586564，三平台 success；当时源码面板仍只读）；T3c 2026-10-26 实现完成并已合并 main（仅 macOS 开放源码编辑；`d18dcb6`，
 PR #3 合并为 `ac21ffd` / main CI run 40308679683，三平台 success；Gate B1 PASS WITH DOCUMENTED EXCEPTIONS、B2 / B3 PASS；macOS 开放源码编辑，Windows / Linux 只读）；
 T3（macOS 源码编辑范围）✅ 2026-10-29 SEALED（docs-only seal `e414ba3` / main CI run 40838859596 attempt 2 三平台 success，仅 macOS 范围）；T3 跨平台完整范围未封板（G4-Windows / G4-Linux 待验收）；
-T4 进行中：Gate A / B1 / B2 / B3 PASS（macOS 本地验收范围，基线 `07f6052`）；PR CI 修复 `a8c6059` 后三平台全绿；
-Gate B4 PASS（2026-12-23 用户裁决；组字中 Cmd+S 列为例外；head `e6f1af4`，PR CI run 51092988014 三平台 success）；
-PR #5 已合并 main（2026-12-23，`3ae2f31` / main CI run 51308936140 三平台 success）；T4 未 SEALED，B5 进行中（2026-12-24 启动，PR #8 待三平台 CI、合并与裁决）；T5 NOT AUTHORIZED，T6–T9 NOT STARTED，整个 M3 未封板）
+T4 Seal candidate（2026-12-24 Gate C docs-only seal，该提交合并后的 main CI 三平台 success 后为 ✅ SEALED）：Gate A / B1 / B2 / B3 PASS（macOS 本地验收范围，基线 `07f6052`）；PR CI 修复 `a8c6059` 后三平台全绿；
+Gate B4 PASS（2026-12-23 用户裁决；组字中 Cmd+S 列为例外，2026-12-24 追加接受 R12 拖放未完成为例外；head `e6f1af4`，PR CI run 51092988014 三平台 success）；
+PR #5 已合并 main（2026-12-23，`3ae2f31` / main CI run 51308936140 三平台 success）；Gate B5（跨平台 W-DISK / 三平台定稿）PASS（2026-12-24 用户裁决；PR #8 合并为 `5b8a18d` / main CI run 51525955775 三平台 success）；
+Windows / Linux 真实 GUI 未验收；T5 NOT AUTHORIZED，T6–T9 NOT STARTED，整个 M3 未封板）
 
 → M4
 Playback / MIDI
@@ -3214,7 +3215,7 @@ visual debt、T7 第 6 条），按 视觉 / 架构 / 测试 分类，每行注�
   用于拒绝旧 saving phase 的迟到 `SaveResult`；不阻止 P0 冻结。
 - 冻结后规则：不再启动新的 M3.P0 架构审查，不再扩写方案；post-M3 / LOW / robustness debt 保留在方案 §26；
   实现阶段发现的问题按 T0–T9 各阶段 gate 处理，不重新打开 P0。
-- 实施进度：T0 ✅ SEALED（见下方「M3 T0 实际状态」）；T1a ✅ SEALED（见下方「M3 T1a 实际状态」）；T1b-1 纯协议层已提交 `104b8e0`、CI run 38040120314 三平台 success（未单独封板，随 T1b 整体封板）；T1b-2a Electron Open IPC 接线已提交 `b198bb1`、CI run 38044009269 三平台 success；T1b-2a′ 原生对话框所有权定点修复已提交 `1bb9755`、CI run 38047444068 三平台 success（见下方「M3 T1b-2a′ 实际状态」）；T1b-2b-1 真实窗口 IPC smoke 代码验收通过（`158114d`，CI run 38148415852 三平台 success，已合并 main `1eb2289`，见下方「M3 T1b-2b-1 实际状态」）；**T1b：Seal candidate**（2026-10-11 docs-only seal 提交，本提交三平台 CI success 后正式 ✅ SEALED；Seal Preflight 裁决不新增 T1b-2b-2，见下方「M3 T1b 整体实际状态」）；T1c 与 T2–T9 NOT STARTED；**M3 T1 整体未封板**。（以上为 T1b 封板时的进度；2026-10-29 现状：M3 T1、T2 ✅ SEALED；T3a、T3b、T3c 实现完成并已合并 main；T3（macOS 源码编辑范围）Seal candidate，T3 跨平台完整范围未封板；T4–T9 NOT STARTED，见 §69。）
+- 实施进度：T0 ✅ SEALED（见下方「M3 T0 实际状态」）；T1a ✅ SEALED（见下方「M3 T1a 实际状态」）；T1b-1 纯协议层已提交 `104b8e0`、CI run 38040120314 三平台 success（未单独封板，随 T1b 整体封板）；T1b-2a Electron Open IPC 接线已提交 `b198bb1`、CI run 38044009269 三平台 success；T1b-2a′ 原生对话框所有权定点修复已提交 `1bb9755`、CI run 38047444068 三平台 success（见下方「M3 T1b-2a′ 实际状态」）；T1b-2b-1 真实窗口 IPC smoke 代码验收通过（`158114d`，CI run 38148415852 三平台 success，已合并 main `1eb2289`，见下方「M3 T1b-2b-1 实际状态」）；**T1b：Seal candidate**（2026-10-11 docs-only seal 提交，本提交三平台 CI success 后正式 ✅ SEALED；Seal Preflight 裁决不新增 T1b-2b-2，见下方「M3 T1b 整体实际状态」）；T1c 与 T2–T9 NOT STARTED；**M3 T1 整体未封板**。（以上为 T1b 封板时的进度；2026-10-29 现状：M3 T1、T2 ✅ SEALED；T3a、T3b、T3c 实现完成并已合并 main；T3（macOS 源码编辑范围）Seal candidate，T3 跨平台完整范围未封板；T4–T9 NOT STARTED，见 §69。2026-12-24 现状：T3（macOS 源码编辑范围）✅ SEALED；T4 Seal candidate；T5 NOT AUTHORIZED，T6–T9 NOT STARTED。）
 
 **M3 T0 实际状态（2026-10-09，✅ SEALED：`bee1224`，CI run 37944766436 attempt 1 三平台 success；npm ci / typecheck / npm test / fixture report 四步均实际执行成功）**：
 - 范围：Pure Core Contracts，只新增文件（32 个），既有文件零改动；未改 renderer / main / preload / `package.json` / `.github/**`。
@@ -3929,7 +3930,7 @@ visual debt、T7 第 6 条），按 视觉 / 架构 / 测试 分类，每行注�
   `[matrix] sandbox evidence missing` 判 FAIL（cases=70，failed=0，属 smoke 证据采集而非用例失败）；attempt 2 三平台 success。**T3（macOS 源码编辑范围）✅ SEALED**；
   T3 跨平台完整范围仍 NOT SEALED。上方「Seal candidate」「T4–T9 NOT STARTED」为 2026-10-29 当时的快照，保留不改。
 
-**M3 T4 实际状态（进行中，2026-12-24 更新；Gate A / B1 / B2 / B3 / B4 PASS，macOS 本地验收范围，B4 含一项例外；PR #5 已合并 main，main CI 三平台全绿；T4 NOT SEALED，B5 进行中（PR #8））**：
+**M3 T4 实际状态 / T4 Seal Candidate（2026-12-24 更新；Gate A / B1 / B2 / B3 / B4 / B5 PASS，B4 含两项例外：组字中 Cmd+S、R12 拖放未完成；PR #5、PR #8 已合并 main；本 docs-only seal 提交合并后的 main CI 三平台 success 后为 ✅ SEALED）**：
 
 - 分支与提交：分支 `feat/m3-t4-save`（基于 main `e414ba3`；2026-10-30 签署时未 push，2026-11-02 起已 push，见下方「远端交付」；2026-12-23 合并后本地与远端分支均已删除）。提交链：Gate B1 保存核心 `aa64ed4`（本地检查点，
   未接线）→ Gate B2 `ab4bb75` … `ba70b57`（能力表与锚点链、保存协调器、保存 IPC 接线、保存 Electron smoke、独立审查处置）→ Gate B3 `b345cd8`
@@ -3961,8 +3962,8 @@ visual debt、T7 第 6 条），按 视觉 / 架构 / 测试 分类，每行注�
     `pr5-ci-remote/`。CI 全绿只说明当前提交的自动化门禁通过，不构成 B4 / B5 / T4 PASS。
 - 合并 main（2026-12-23，**不代表 B5 已启动或通过**）：PR #5 由用户以 rebase 方式合并，main HEAD `3ae2f31`，main CI run 51308936140 attempt 1 三平台 success。
   rebase 改写了提交号：本节引用的 `aa64ed4` … `e6f1af4` 是 PR 分支上的原提交，不在 main 历史中，需要时用 `git fetch origin refs/pull/5/head` 取回。
-- **Gate B4（macOS 真实 GUI / 实机）：PASS，含一项例外**（2026-12-22 执行，2026-12-23 用户裁决）：
-  - **接受的例外（不得改写为 PASS）**：微信输入法组字中按 Cmd+S 无反应，INCONCLUSIVE，按 T3 M-8 先例接受（见下方证据等级第 3 条）。
+- **Gate B4（macOS 真实 GUI / 实机）：PASS，含两项例外**（2026-12-22 执行，2026-12-23 用户裁决；第二项 2026-12-24 追加接受）：
+  - **接受的例外（不得改写为 PASS）**：微信输入法组字中按 Cmd+S 无反应，INCONCLUSIVE，按 T3 M-8 先例接受（见下方证据等级第 3 条）；R12（把文件拖进窗口）物理验收未完成，转入 T5（见下方 R12 条）。
   - 适用范围仅限下述 macOS 环境与微信输入法，不外推到 Windows / Linux 或其它输入法。
   - 提交：`98e539f`（守卫改为非模态面板、保存入口布局）、`f727edd`（Open 通知条不再遮挡保存入口）、`d3fa283`（保存提示失效规则）、`e6f1af4`（真实窗口冒烟）。
     前两个提交按 B4 方案 r0.2 与首批验收裁决实施；该方案与首批验收记录不在仓库，
@@ -3973,7 +3974,7 @@ visual debt、T7 第 6 条），按 视觉 / 架构 / 测试 分类，每行注�
     1. **React 根卸载 + 致命提示出口**：自动化真实窗口冒烟（`ui.root-unmount-dirty` / `ui.root-unmount-guard`，测试侧注入提交阶段抛错；不覆盖渲染阶段抛错）。
        修改不丢；关窗仍被阻止；外部改动时拒绝覆盖；Save As 写出全部内容；守卫询问中卸载 → 询问取消、不弹对话框、不写盘，随后可正常保存。
     2. **真实保存对话框与守卫三分支**：Claude 经 Computer Use 操作开发版，逐步核对磁盘。守卫取消 / Esc、保存、不保存（其后对话框取消 / 选文件）、询问中点「保存」
-       被拒并提示；另存为新建 / 覆盖 / 取消；GB18030 文件经菜单保存编码不变——均符合预期。**未验证**：GB18030「另存为 UTF-8」的真实对话框提交（工具限制，已取消）。
+       被拒并提示；另存为新建 / 覆盖 / 取消；GB18030 文件经菜单保存编码不变——均符合预期。**未验证**：GB18030「另存为 UTF-8」的真实对话框提交（工具限制，已取消；旧版本证据见下）。
     3. **物理输入法**：用户用物理键盘 / 鼠标操作，微信输入法 WeType 2.0.0（拼音）。组字中点菜单 File → Save、点界面「保存」：输入法先以原文上屏，
        再保存，磁盘与编辑区一致、无丢失或重复，点一次「保存」恰写盘一次。组字中 **Cmd+S：INCONCLUSIVE**——无反应、内容未丢；与 T3 M-8（WeType 组字中
        吞掉 Cmd+O / Cmd+R）现象一致，推断为输入法吞键，未直接取证。**未验证**：Apple 拼音。
@@ -3985,13 +3986,22 @@ visual debt、T7 第 6 条），按 视觉 / 架构 / 测试 分类，每行注�
   - 本地门禁（`e6f1af4` 内容，macOS）：typecheck × 2、`git diff --check` 通过；单测 9616 / 9616；codec 59 / 59；IPC smoke 99 / 99。项目没有配置 linter。
   - CI（head `e6f1af4`）：PR run 51092988014 三平台 success——单测 macOS 9616 passed、Windows 9604 + 12 既有 skip、Ubuntu 9615 + 1 既有 skip；codec 59 / 58 + 1 skip / 59；
     smoke macOS 99 / 99、Windows 100 = 96 + 4 observed、Ubuntu 100 = 95 + 5 observed（observed 均为既有用例）。push run 51092960304：Windows / Ubuntu success；
-    macOS attempt 1 / attempt 2 均排队 15 分钟未分配到 runner 被 GitHub 取消（容量不足，未执行任何步骤），该 run 因此为 failure，macOS 待补跑。
+    macOS attempt 1 / attempt 2 均排队 15 分钟未分配到 runner 被 GitHub 取消（容量不足，未执行任何步骤），该 run 因此为 failure，macOS 当时待补跑（已由合并后的 main CI run 51308936140 三平台 success 覆盖）。
   - 遗留（均不丢数据）：
-    1. 根卸载后菜单 Open 被静默拒绝、没有提示（`openController.ts` 的 `hasHost` 分支），方案 §15.7 要求提示「请先保存，再重新加载窗口」；建议留 T5，待用户确认。
+    1. 根卸载后菜单 Open 被静默拒绝、没有提示（`openController.ts` 的 `hasHost` 分支），方案 §15.7 要求提示「请先保存，再重新加载窗口」；用户 2026-12-24 裁决：豁免「提示」部分，留 T5 处理，不阻塞 T4。
     2. 保存提示 `role="status"` 在再编辑时文案变化，读屏可能重读整条；属推测，须 VoiceOver 实测。
     3. 刚覆盖写入的文件在下一次打开对话框中显示为灰色（仍可选中并打开，重开后恢复；出现两次，原因未查）。
   - 证据：本次的截图与日志只在会话临时目录，**未归档**；可复核的依据是上述提交、CI run 与本段记录。
-- **Gate B5（跨平台 W-DISK / 三平台定稿）：进行中，未裁决**（2026-12-24 用户授权启动并确认方案 r2；方案经两轮独立审查）：
+  - **旧版本证据**（2026-11-03，提交 `f727edd`，Electron 44.3.0；用户 2026-12-24 同意补记）：不算最终版本已验收，最终版本**未复验**。该提交到 `5b8a18d`，`src/` 只改了 5 个
+    renderer 文件（保存提示的版本与显示规则）。
+    1. GB18030「另存为 UTF-8」真实对话框提交：PASS（Claude 经 Computer Use 操作；报告未记 macOS 版本）。
+    2. 原编码无法无损写回时普通 Save 被拒（`unsafe-overwrite-refused`）：PASS，原文件不变、无临时文件（Claude 经 Computer Use 操作；报告未记 macOS 版本）。
+    3. 组字中 Cmd+S：微信输入法 3.0.0 与 Apple 简体拼音都吞掉按键，均 INCONCLUSIVE（用户物理操作，macOS 15.8.2）。
+  - **R12（把文件拖进窗口）物理验收：未完成**。用户 2026-12-24 裁决接受为例外，转入 T5 的拖放验收，为它准备的 R12 / A1 校准线停止；**不得写成 PASS**。`f727edd` 上已有的观测：
+    1. 用户物理拖放多次（文档有修改）：页面只收到拖入，没有收到放下，没有导航，修改保留，随后保存成功。
+    2. Claude 经 Computer Use 拖放两次（插桩构建，文档无修改）：一次没有形成拖拽；一次放到编辑区，触发的新窗口请求被安全设置拦下，会话与磁盘不变。
+    3. **没有测到**：有未保存修改时把文件真正放到页面上。
+- **Gate B5（跨平台 W-DISK / 三平台定稿）：PASS**（2026-12-24 用户裁决；同日授权启动并确认方案 r2，方案经两轮独立审查）：
   - 判定方式：以三平台 CI 中的 Electron IPC smoke 判定，不要求 Windows / Linux 实机；两平台真实保存对话框、键盘与输入法的人工验收（W-GUI）不在 B5 内，
     与 G4 一并另行安排，不阻塞 T4 Seal，但在这两个平台开放编辑或正式发布前必须完成。
   - 已有证据（main `35decda`，run 51487813973 的 Windows / Ubuntu 任务，均 success）：覆盖已有文件、`link` 发布与抢先创建、外部修改拒绝。该 run 整体为 failure：
@@ -4002,17 +4012,47 @@ visual debt、T7 第 6 条），按 视觉 / 架构 / 测试 分类，每行注�
     `save.target-busy` 在 macOS 上不能运行，本地只用替身程序验证过占用进程的启动、超时与释放。
   - PR #8 CI（代码提交 `f667b8c`，run 51515856778）：Windows、Ubuntu success。**Windows `save.target-busy` PASS，占用时 rename 的实际 errno 为 `EPERM`**，
     与现有映射（→ `target-busy`）一致；`save.readonly-refused` 两平台 PASS。smoke 计数实跑定稿：Windows 102 = 98 + 4 observed、Ubuntu 101 = 96 + 5 observed
-    （observed 均为既有用例）；macOS 100 为本地实跑，该 run 的 macOS 任务记录本段时仍在排队。单测 Windows 9604 + 12 既有 skip、Ubuntu 9615 + 1 既有 skip。
-    本段由其后的 docs 提交写入，合并前以 PR 最终 head 的三平台 CI 为准。
+    （observed 均为既有用例）；macOS 100 当时为本地实跑，后由下方两次 CI 确认。单测 Windows 9604 + 12 既有 skip、Ubuntu 9615 + 1 既有 skip。
+  - PR #8 最终 head `4005918`：run 51520591656 attempt 1 三平台 success。2026-12-24 普通 merge 为 `5b8a18d`，**main CI run 51525955775 attempt 1 三平台 success**：
+    smoke macOS 100 / 100、Windows 102 = 98 + 4 observed、Ubuntu 101 = 96 + 5 observed；codec 59 / 58 + 1 skip / 59；单测 9616 / 9604 + 12 既有 skip / 9615 + 1 既有 skip；
+    三次 CI 中 Windows 占用时的 errno 均为 `EPERM`。
   - PR #8 独立审查（只读子代理，对象为 `f667b8c` 与本段文档改动）：0 CRITICAL / 0 HIGH / 0 MEDIUM / 1 LOW（下方「连读取都不允许」限制的措辞），已修。
-  - 退出条件：PR 最终 head 三平台 success、本 PR 独立审查 0 CRITICAL / 0 HIGH → 用户合并 → main CI 三平台 success → 用户裁决。macOS 排队被取消时补跑，不当作失败，也不当作通过。
+  - 退出条件（已全部满足）：PR 最终 head 三平台 success、本 PR 独立审查 0 CRITICAL / 0 HIGH → 用户合并 → main CI 三平台 success → 用户裁决。macOS 排队被取消时补跑，不当作失败，也不当作通过。
   - 用户已接受（2026-12-24）：不对整个 PR #5 补做一次独立审查（各批已分别审查；豁免不含本次 PR）；Windows `link` 遇 `EPERM` / `EACCES` 维持拒绝写入并登记为未实测
     （豁免 GATE-PLAN「按实测冻结」）；合并方式接受普通 merge commit。
   - 已知限制：Windows 只认路径，识别不到硬链接、UNC / 映射盘别名（R19）；Linux vfat / exFAT 上 `link` 的 `EPERM` 未实测（L-7）；目标被**连读取都不允许**的程序占用时，
     普通 Save 不写入（安全），但提示会是「文件已被修改」或「没有权限」而不是「被占用」——按代码推断，未实测；Windows / Linux 未开放编辑，普通 Save 在产品中是无操作，相应用例验证的是 main 的保存能力。
   - 方案、审查后的定稿与 macOS 日志在仓库外 `~/muse-acceptance/m3-t4-b5/`，不入仓。
-- 阶段边界：**T4 NOT SEALED**；**T5 NOT AUTHORIZED**，T6–T9 NOT STARTED；**整个 M3 NOT SEALED**；产品正式发布 NOT APPROVED；构建 / 打包 F1 / F2 仍未解决。
-- **Next**：完成 B5（见上方退出条件）；之后 Gate C（docs-only T4 Seal，同时更新 README / CHANGELOG 中「Save / Save As 尚未实现」的过时表述）须另行授权。
+- **Gate C（docs-only T4 Seal，2026-12-24 用户确认方案并授权）**：只改 `HANDOFF.md` / `README.md` / `CHANGELOG.md`，并在 `docs/M3_EDITOR_CORE_PLAN.md` §13.2 加一句 D4 注（R14）；
+  代码、测试、守卫、依赖、CI 与版本号均未改。本提交合并后的 main CI 三平台 success 后 T4 为 ✅ SEALED，seal 提交号与 CI run 号在下一次文档同步补记；macOS 排队被取消时只补跑，不当失败，也不当通过。
+  - **封板范围**：Save / Save As + 替换守卫。能力：原子替换与独占新建、写前自解码核验、外部修改与同一文件检查、保留原编码（UTF-8 / GB18030）、无法无损写回时只能另存为 UTF-8、
+    两阶段 Save As、有未保存修改时打开其它文件先询问（保存 / 不保存 / 取消）、保存中阻止关窗。
+  - **验收等级**：
+    - macOS：自动化 + 真实界面验收。真实界面验收仅限 macOS 27.2.1 / Electron 44.3.0 / 开发构建（对话框与守卫由 Claude 经 Computer Use 操作；输入法由用户物理操作，仅微信输入法 2.0.0，
+      Apple 拼音在最终版本未测）；打包应用未验收。
+    - Windows / Linux：**磁盘写入经 CI 自动化验证，真实 GUI 未验收**；源码面板仍只读，普通 Save 为无操作，Save As 已启用但真实对话框未验收。
+  - **遗留 A：用户会遇到的限制**
+    1. macOS 上，exFAT / FAT 卷（常见 U 盘、存储卡）不能另存为**新**文件，提示「此位置不支持安全地新建文件」；覆盖已有文件不受影响（`f727edd` 的 exFAT 镜像实测，旧版本证据）。
+    2. 编辑后超过 1 MiB 的文档，Save 与 Save As 都会被拒绝。
+    3. 原文件被外部删除后不能存回原路径，只能另存到别处。
+    4. 关窗 / 退出时没有「保存 / 不保存」询问：有修改时只阻止关闭，须先保存或撤销（询问属 T5）。
+    5. 组字中按 Cmd+S 无反应（INCONCLUSIVE，内容不丢）：先结束组字，或点菜单 / 界面的「保存」。
+    6. 主动「另存为 UTF-8」时，即使原编码可以无损写回，提示仍说「原编码无法无损写回」。
+  - **遗留 B：平台与环境**
+    1. W-GUI：Windows / Linux 真实保存对话框、键盘、输入法未验收，与 G4 一并安排；开放编辑或对应平台发布前必须完成。
+    2. 未实测：Windows `link` 遇 `EPERM` / `EACCES`；Windows / Linux 在 FAT / exFAT 卷上另存为新文件（按代码会拒绝写入，Linux 上提示可能是「没有权限」）；连读取都不允许的占用；
+       Windows 悬空符号链接（B2 已豁免）。
+    3. Windows 只认路径，识别不到硬链接与 UNC / 映射盘别名（R19）；网络卷可能「已生效却报错」（Q-3）。
+    4. 打包问题 F1 / F2。
+    5. R12 拖放物理验收未完成，转入 T5（见 Gate B4）。
+  - **遗留 C：仅供维护者**
+    1. main 持续不响应时，所有文件操作都会被拒，未保存内容只留在内存（r1.2 勘误要求登记）。
+    2. 多个窗口同时保存同一文件时没有跨窗口锁。
+    3. Gate B4 登记的三条小问题；B4 最终版本的截图与日志未归档。
+    4. 超过约 350 行约定：`saveController.ts` 483、`openController.ts` 460、`saveIpc.ts` 354。
+  - `docs/UI_DESIGN_BRIEF.md` 第 95 行「不能保存」已过时，不在 Gate C 文件范围，未改。方案与审查定稿在仓库外 `~/muse-acceptance/m3-t4-c/`，不入仓。
+- 阶段边界：**T4 Seal candidate（见 Gate C）**；**T5 NOT AUTHORIZED**，T6–T9 NOT STARTED；**整个 M3 NOT SEALED**；产品正式发布 NOT APPROVED；构建 / 打包 F1 / F2 仍未解决。
+- **Next**：本 seal 提交合并 → main CI 三平台 success → 宣布 T4 ✅ SEALED；之后 T5 只读 preflight，须用户单独授权。
 
 **M2 seal 与 M3 前置（T9 之后，恢复时从这里继续）**：**2026-09-22 追加裁决：M2 与 UI 目标版式确认之后、M3 之前先做 M2.5 Score System Layout（见 §30 路线表与 `docs/UI_DESIGN_BRIEF.md` §2.7.6、§10.17/10.18）；M2.5 的 System 模型 = overlay layers（chord diagrams）+ ordered voice layers（TAB/Jianpu/Staff 接受外部 system/measure 几何）+ attached layers（lyrics），chord 不是第四种声部 layout，system 高度由内容决定、分页只在 system 边界，`bracket` 只证明视觉分组、需定义 cross-voice measure mismatch policy。**原文：T0–T9 已全部完成并推送，
 下一步不是继续写渲染代码，而是：
@@ -5532,7 +5572,7 @@ JCX
 
 # 69. 当前明确的下一任务
 
-M0–M2.5、M3.P0、M3 T0、M3 T1（T1a / T1b / T1c）、M3 T2 已封板（各阶段提交与 CI run 见 §30 与 §30.1）；**M3 T3a / T3b / T3c 实现完成并已合并 main**（T3a `087dc36` / main CI run 39585682584；T3b `dfd3fcf` / main CI run 39928586564；T3c `ac21ffd` / main CI run 40308679683；均三平台 success）；**T3（macOS 源码编辑范围）✅ SEALED**（2026-10-29 Gate C docs-only seal `e414ba3`，main CI run 40838859596 attempt 2 三平台 success，仅 macOS 范围；Gate B1 PASS WITH DOCUMENTED EXCEPTIONS，见 §30.1「M3 T3c 实际状态 / T3 macOS Scope Seal Candidate」）；macOS 开放源码编辑，**Windows / Linux 源码面板保持只读，T3 跨平台完整范围未封板**（G4-Windows / G4-Linux 未验收）；构建 / 打包 F1 / F2 待解决（M3 整体 package smoke 与 M3 Seal 前必须解决）；**M3 T4（Save / Save As + 替换守卫）进行中：Gate A / B1 / B2 / B3 均已 PASS**（macOS 本地验收范围；Gate B3 于 2026-10-30 签署，基线 `07f6052`；2026-11-02 建 PR #5，PR CI 测试层修复 `a8c6059` 后三平台全绿；见 §30.1「M3 T4 实际状态（进行中）」）；**Gate B4 PASS（2026-12-23 用户裁决；组字中 Cmd+S 列为例外；head `e6f1af4`，PR CI run 51092988014 三平台 success）；PR #5 已合并 main（2026-12-23，`3ae2f31` / main CI run 51308936140 三平台 success）；T4 尚未 SEALED，B5 进行中（2026-12-24 启动，PR #8 待三平台 CI、合并与裁决）**；T5 NOT AUTHORIZED，T6–T9 NOT STARTED，整个 M3 未封板，产品正式发布未批准（T3–T5 只允许开发构建）。（2026-10-23 时此处的「T3b / T3c NOT STARTED」「Q8 / Q9 待裁决」「从 SP-KEY-P 开始」均已过期；2026-10-29 时此处的「Next = M3 T4 只读 preflight」亦已过期。）**当前暂停点**：Gate B4 已签署，PR #5 已合并；B5（跨平台 W-DISK / 三平台定稿）进行中，PR #8 待三平台 CI、合并与用户裁决（见 §30.1「Gate B5」）。T3（macOS 范围）seal CI run 号已于 2026-11-02 补记（40838859596 attempt 2）。
+M0–M2.5、M3.P0、M3 T0、M3 T1（T1a / T1b / T1c）、M3 T2 已封板（各阶段提交与 CI run 见 §30 与 §30.1）；**M3 T3a / T3b / T3c 实现完成并已合并 main**（T3a `087dc36` / main CI run 39585682584；T3b `dfd3fcf` / main CI run 39928586564；T3c `ac21ffd` / main CI run 40308679683；均三平台 success）；**T3（macOS 源码编辑范围）✅ SEALED**（2026-10-29 Gate C docs-only seal `e414ba3`，main CI run 40838859596 attempt 2 三平台 success，仅 macOS 范围；Gate B1 PASS WITH DOCUMENTED EXCEPTIONS，见 §30.1「M3 T3c 实际状态 / T3 macOS Scope Seal Candidate」）；macOS 开放源码编辑，**Windows / Linux 源码面板保持只读，T3 跨平台完整范围未封板**（G4-Windows / G4-Linux 未验收）；构建 / 打包 F1 / F2 待解决（M3 整体 package smoke 与 M3 Seal 前必须解决）；**M3 T4（Save / Save As + 替换守卫）Seal candidate（2026-12-24 Gate C docs-only seal，该提交合并后的 main CI 三平台 success 后为 ✅ SEALED）：Gate A / B1 / B2 / B3 均已 PASS**（macOS 本地验收范围；Gate B3 于 2026-10-30 签署，基线 `07f6052`；2026-11-02 建 PR #5，PR CI 测试层修复 `a8c6059` 后三平台全绿；见 §30.1「M3 T4 实际状态 / T4 Seal Candidate」）；**Gate B4 PASS（2026-12-23 用户裁决；组字中 Cmd+S 列为例外，2026-12-24 追加接受 R12 拖放未完成为例外；head `e6f1af4`，PR CI run 51092988014 三平台 success）；PR #5 已合并 main（2026-12-23，`3ae2f31` / main CI run 51308936140 三平台 success）；Gate B5（跨平台 W-DISK / 三平台定稿）PASS（2026-12-24 用户裁决；PR #8 合并为 `5b8a18d` / main CI run 51525955775 三平台 success）；Windows / Linux 真实 GUI 未验收**；T5 NOT AUTHORIZED，T6–T9 NOT STARTED，整个 M3 未封板，产品正式发布未批准（T3–T5 只允许开发构建）。（2026-10-23 时此处的「T3b / T3c NOT STARTED」「Q8 / Q9 待裁决」「从 SP-KEY-P 开始」均已过期；2026-10-29 时此处的「Next = M3 T4 只读 preflight」亦已过期。）**当前暂停点**：T4 docs-only seal 提交待合并与 main CI 三平台 success（见 §30.1「Gate C」）；之后 T5 只读 preflight 须单独授权。T3（macOS 范围）seal CI run 号已于 2026-11-02 补记（40838859596 attempt 2）。
 
 恢复时：
 
@@ -5587,12 +5627,12 @@ M0–M2.5、M3.P0、M3 T0、M3 T1（T1a / T1b / T1c）、M3 T2 已封板（各�
    macOS 开放源码编辑；Windows / Linux 源码面板保持只读（`ui.edit-path-*` 在这两个平台经 UA 覆盖只证明代码路径可执行，不构成 G4）。
    **T3（macOS 源码编辑范围）✅ SEALED**——2026-10-29 Gate C docs-only seal `e414ba3`，main CI run 40838859596 attempt 2 三平台 success（仅 macOS 范围）；
    **T3 跨平台完整范围不得标 SEALED**，整个 M3 未封板。
-   **M3 T4（Save / Save As + 替换守卫）进行中**：Gate A / B1 / B2 / B3 均已 PASS（macOS 本地验收范围；B3 于 2026-10-30 签署，基线 `07f6052`，分支
-   `feat/m3-t4-save`；2026-11-02 建 PR #5，测试层修复 `a8c6059` 后 PR CI 三平台全绿；见 §30.1「M3 T4 实际状态（进行中）」）；
-   **Gate B4（macOS 真实 GUI / 实机验收）PASS**（2026-12-23 用户裁决；组字中 Cmd+S 列为例外；head `e6f1af4`，PR CI run 51092988014 三平台 success）；
+   **M3 T4（Save / Save As + 替换守卫）Seal candidate（2026-12-24 Gate C docs-only seal，该提交合并后的 main CI 三平台 success 后为 ✅ SEALED）**：Gate A / B1 / B2 / B3 均已 PASS（macOS 本地验收范围；B3 于 2026-10-30 签署，基线 `07f6052`，分支
+   `feat/m3-t4-save`；2026-11-02 建 PR #5，测试层修复 `a8c6059` 后 PR CI 三平台全绿；见 §30.1「M3 T4 实际状态 / T4 Seal Candidate」）；
+   **Gate B4（macOS 真实 GUI / 实机验收）PASS**（2026-12-23 用户裁决；组字中 Cmd+S 列为例外，2026-12-24 追加接受 R12 拖放未完成为例外；head `e6f1af4`，PR CI run 51092988014 三平台 success）；
    PR #5 已合并 main（2026-12-23，`3ae2f31` / main CI run 51308936140 三平台 success）；
-   **T4 尚未 SEALED，B5 进行中（2026-12-24 启动，PR #8 待三平台 CI、合并与裁决）；T5 NOT AUTHORIZED**。
-   **Next**：B5 的 PR 三平台 CI → 用户合并 → main CI 三平台 success → 用户裁决 B5；之后 Gate C（docs-only T4 Seal）须另行授权；
+   **Gate B5（跨平台 W-DISK / 三平台定稿）PASS（2026-12-24 用户裁决；PR #8 合并为 `5b8a18d` / main CI run 51525955775 三平台 success）；T5 NOT AUTHORIZED**。
+   **Next**：T4 docs-only seal 合并 → main CI 三平台 success → T4 ✅ SEALED；之后 T5 只读 preflight，须单独授权；
    不改 G9；Windows / Linux 的 G4 与 F1 / F2 按各自硬门另行安排。
    （历史）T1b 启动前已冻结 capability 激活协议（candidate → renderer accepted → activation ack → old revoked；失败 / 超时清理；
    并发 Open 时序，见 §30.1「M3 T1b-1 实际状态」）；之后 T1c，再 T2–T9 按方案 §22。每阶段按方案 §29 的节奏：只读 preflight → 用户裁决 → 实现 → gate →
@@ -5693,15 +5733,15 @@ Unknown patterns: 0
 
 确认 `jcx:corpus-test` 输出四级 OK（Lexer 级 + AST 级 + parse 级 + round-trip
 级，见 §30.1「M1.7 实际状态」），`jcx:fixture-report` 输出六项指标且
-`unexpected: 0`（见 §30.1「M1.8 实际状态」），`test:electron-codec` 输出 `cases=44` 且 `failed=0`
+`unexpected: 0`（见 §30.1「M1.8 实际状态」），`test:electron-codec` 输出 `cases=59` 且 `failed=0`（Windows 为 58 passed + 1 skip）
 （只有 `file.symlink-realpath` / `file.permission-denied` 允许因平台条件 skip，见 §30.1「M3 T1a 实际状态」），`test:electron-ipc` 输出
-`verdict=PASS`（截至 M3 T3c：macOS 67 cases 全部 passed；Windows 70 = 66 passed + 4 observed；Linux 68 = 63 passed + 5 observed；observed 只记录事实、
-不计入 passed，见 §30.1「M3 T3c 实际状态 / T3 macOS Scope Seal Candidate」；T1b-2b-1 时的计数见「M3 T1b-2b-1 实际状态」）。Linux 上该 smoke 需要 X 显示（Xvfb）；Ubuntu 24.04 这类限制非特权 user namespace 的系统还需要
+`verdict=PASS`（截至 M3 T4：macOS 100 cases 全部 passed；Windows 102 = 98 passed + 4 observed；Linux 101 = 96 passed + 5 observed；observed 只记录事实、
+不计入 passed，见 §30.1「M3 T4 实际状态 / T4 Seal Candidate」；T1b-2b-1 时的计数见「M3 T1b-2b-1 实际状态」）。Linux 上该 smoke 需要 X 显示（Xvfb）；Ubuntu 24.04 这类限制非特权 user namespace 的系统还需要
 为 Electron 可执行文件加载专用 AppArmor profile（做法见 `.github/workflows/ci.yml`）；在本地这需要 sudo 修改系统安全配置，必须先经用户批准，
 不得自行执行，也不得关闭 sandbox。**确认 push 后 GitHub Actions
 三平台（macOS/Windows/Ubuntu）是否已经跑绿**——本地全绿不等于 CI 已确认，
 见 §60 DoD 逐条勾选表最后一条。
 
 然后按顺序阅读：§69「当前明确的下一任务」（当前阶段与下一步）→ §30.1 的「M3.P0 实际状态」「M3 T0 实际状态」
-「M3 T1a 实际状态」「M3 T1b-1 / T1b-2a / T1b-2a′ / T1b-2b-1 实际状态」「M3 T1b 整体实际状态」「M3 T1c-1 实际状态」「M3 T1c-2 实际状态」「M3 T1c-3 实际状态」「M3 T2 实际状态」「M3 T3a 实际状态」「M3 T3b 实际状态」「M3 T3c 实际状态 / T3 macOS Scope Seal Candidate」→ `docs/M3_EDITOR_CORE_PLAN.md`（M3 Editor Core 冻结方案，阶段拆分见 §22、实施纪律见 §29）。
+「M3 T1a 实际状态」「M3 T1b-1 / T1b-2a / T1b-2a′ / T1b-2b-1 实际状态」「M3 T1b 整体实际状态」「M3 T1c-1 实际状态」「M3 T1c-2 实际状态」「M3 T1c-3 实际状态」「M3 T2 实际状态」「M3 T3a 实际状态」「M3 T3b 实际状态」「M3 T3c 实际状态 / T3 macOS Scope Seal Candidate」「M3 T4 实际状态 / T4 Seal Candidate」→ `docs/M3_EDITOR_CORE_PLAN.md`（M3 Editor Core 冻结方案，阶段拆分见 §22、实施纪律见 §29）。
 M1–M2.5 的历史状态仍在 §30.1 对应小节；不要从 M2 重新开始。
