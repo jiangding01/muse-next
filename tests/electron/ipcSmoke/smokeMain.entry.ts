@@ -40,6 +40,7 @@ import { ISOLATED_CASES } from './casesIsolated';
 import { PRODUCTION_CASES, SECURITY_MATRIX_CASES } from './casesSecurity';
 import { SAVE_CASES } from './casesSave';
 import { SAVE_FAULT_CASES } from './casesSaveFaults';
+import { SAVE_REFUSAL_CASES } from './casesSaveRefusals';
 import { SENDER_CASES } from './casesSender';
 import { UI_CASES } from './casesUi';
 import { runtimeEvidence, sandboxEvidence } from './evidence';
@@ -115,7 +116,7 @@ async function runCase(ctx: SmokeContext, smokeCase: SmokeCase, checkResidue: bo
   ctx.menuCommands.clear();
   let outcome: CaseOutcome;
   try {
-    // 只有 renderer 崩溃用例声明了更长的预算（诊断观察窗口）；其余用例仍为默认值。
+    // 只有 renderer 崩溃用例（诊断观察窗口）与 save.target-busy（启动占用进程）声明了更长的预算；其余用例仍为默认值。
     outcome = await withTimeout(smokeCase.run(ctx), smokeCase.timeoutMs ?? CASE_TIMEOUT_MS, smokeCase.id);
   } catch (error) {
     outcome = { status: 'failed', detail: `threw ${describeError(error)}` };
@@ -238,8 +239,8 @@ async function main(): Promise<number> {
   const results: CaseResult[] = [];
   if (config.mode === 'matrix') {
     const cases = [...ENVIRONMENT_CASES, ...CAPABILITY_CASES, ...NAVIGATION_CASES, ...SENDER_CASES, ...SECURITY_MATRIX_CASES, ...DIALOG_CASES];
-    // M3 T4 B2：保存与保存故障注入（matrix）。
-    cases.push(...SAVE_CASES, ...SAVE_FAULT_CASES);
+    // M3 T4 B2 / B5：保存、保存故障注入与目标只读 / 被占用（matrix）。
+    cases.push(...SAVE_CASES, ...SAVE_FAULT_CASES, ...SAVE_REFUSAL_CASES);
     for (const smokeCase of cases) results.push(await runCase(ctx, smokeCase, true));
     results.push(await runCase(ctx, FINAL_CASE, false));
   } else if (isolated !== undefined) {

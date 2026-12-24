@@ -149,7 +149,7 @@ export function createSecurityLog(generationOf: (ownerId: number) => number | nu
 
 export interface SmokeCase {
   readonly id: string;
-  /** 该用例的总时间预算（毫秒）；未设置时用 `smokeMain.entry.ts` 的默认值。只给需要更长观察窗口的用例（renderer 崩溃）设置。 */
+  /** 该用例的总时间预算（毫秒）；未设置时用 `smokeMain.entry.ts` 的默认值。只给需要更长观察窗口（renderer 崩溃）或启动外部进程（save.target-busy）的用例设置。 */
   readonly timeoutMs?: number;
   run(ctx: SmokeContext): Promise<CaseOutcome>;
 }

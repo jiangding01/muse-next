@@ -92,7 +92,8 @@ describe('electronIpcSmokeSummary —— 清单', () => {
     // PR #5 CI 修复：save.committed-unconfirmed 改为只在 POSIX，新增三平台 save.committed-unconfirmed-sync-reset（计数以实跑确认）。
     // M3 T4 B4 UI 定点修复：新增 ui.save-layout（三平台 pass；计数以实跑确认）。
     // M3 T4 B4：新增 2 个 ui.root-unmount-* 与 ui.save-composing 用例（三平台 pass），macOS 实跑定稿，Win / Linux 以 CI 实跑确认。
-    expect([count('darwin'), count('win32'), count('linux')]).toEqual([99, 100, 100]);
+    // M3 T4 B5：新增三平台 save.readonly-refused 与只在 Windows 的 save.target-busy；Win / Linux 以 CI 实跑定稿。
+    expect([count('darwin'), count('win32'), count('linux')]).toEqual([100, 102, 101]);
   });
 
   it('M3 T1c-1 安全用例：子 frame 风险已是 pass 硬门；对照在 matrix；prod.* 各占独立子进程且三平台 pass；全清单只剩已裁决的 observe', () => {
