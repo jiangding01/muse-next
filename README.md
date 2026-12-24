@@ -36,8 +36,11 @@ CI 不得永久替代）；**T1c 与 M3 T1 整体 ✅ SEALED**（2026-10-12 docs
 CI run 39928586564，三平台 success）：产品菜单、撤销 / 重做唯一派发、reload 键拦截、命令桥与编辑状态栏已接通（T3b 合并时源码面板仍只读）。
 **M3 T3c 源码编辑、输入法与写回：实现完成，已合并 main**（2026-10-26；`d18dcb6`，PR #3 合并为 `ac21ffd` / main CI run 40308679683，三平台 success）：
 **macOS 上源码面板可以直接编辑**（键入、删除、粘贴、剪切、系统输入法组字，撤销 / 重做走统一历史）；**Windows / Linux 源码面板保持只读**。
-**T3（macOS 源码编辑范围）：Seal candidate**（2026-10-29 Gate C docs-only seal，该提交三平台 CI success 后为 SEALED，仅 macOS 范围）；T3 跨平台完整范围未封板。
-**尚不能保存**：Save / Save As 属 T4，编辑结果目前不能写回磁盘。构建 / 打包问题 F1 / F2（见 §5 T1c 段）仍是 M3 整体 package smoke 与 M3 Seal 前的硬门。T4–T9 尚未开始，整个 M3 未封板，产品正式发布未批准（T3–T5 只允许开发构建）。详见 §5「路线图」。
+**T3（macOS 源码编辑范围）✅ SEALED**（2026-10-29 docs-only seal `e414ba3`，main CI run 40838859596 attempt 2 三平台 success，仅 macOS 范围）；T3 跨平台完整范围未封板。
+**M3 T4 保存、另存为与替换守卫：Seal candidate（2026-12-24 Gate C docs-only seal，该提交合并后的 main CI 三平台 success 后为 ✅ SEALED）**：File 菜单与界面可以「保存」（Cmd/Ctrl+S）和「另存为」（Shift+Cmd/Ctrl+S），保留原编码；有未保存修改时打开其它文件会先询问。
+macOS：真实界面验收仅限 macOS 27.2.1 / Electron 44.3.0 / 开发构建（对话框与守卫由 Claude 经 Computer Use 操作；输入法由用户物理操作，仅微信输入法 2.0.0），打包应用未验收。**Windows / Linux：磁盘写入经 CI 自动化验证，真实 GUI 未验收**；源码面板仍只读，普通保存为无操作，另存为已启用但真实对话框未验收。
+主要限制：关窗时不询问是否保存，只阻止关闭；超过 1 MiB 的文档不能保存；macOS 上 exFAT / FAT 格式的 U 盘不能另存为新文件；原文件被外部删除后只能另存到别处；输入法组字中按 Cmd+S 无反应。
+构建 / 打包问题 F1 / F2（见 §5 T1c 段）仍是 M3 整体 package smoke 与 M3 Seal 前的硬门。T5–T9 尚未开始（T5 未授权），整个 M3 未封板，产品正式发布未批准（T3–T5 只允许开发构建）。详见 §5「路线图」。
 
 ## 2. 核心发现与设计原则
 
@@ -240,12 +243,12 @@ projectionEquals(before, after); // true 表示语义往返无损
   **T2 History Core ✅ SEALED**（2026-10-14，代码 `1b2a1cf`，CI run 38559027099；docs-only seal `5363d38`，CI run 38562968395 三平台 success）：`src/editor/history/` 下的纯函数撤销 / 重做核心——History 与 `DocumentSession` 并列并绑定文档、版本与源码，所有 source 变化
   仍经 T0 `applySourceTransaction`；持久化单链表栈（压栈 / 出栈 O(1)，旧状态结构共享）；连续插入、向后删除、向前删除三类合并（约 1 s 窗口，
   换行结束合并，可视化命令不合并）；选中随事务存储与恢复；无变化事务不入栈；失败不返回新状态。新增 history 测试 107 个与架构守卫 15 个，
-  变异测试 43/43 杀死。**T2 尚未接入 renderer、菜单与快捷键（T3 范围），产品界面中的撤销 / 重做目前不可用。** 已接受的残余风险：V8 子串可能
+  变异测试 43/43 杀死。**T2 尚未接入 renderer、菜单与快捷键（T3 范围），当时产品界面中的撤销 / 重做不可用。**（已由 T3 接入。）已接受的残余风险：V8 子串可能
   保留整份旧 source（C2）；不设历史深度上限（Q5）；T3 preflight 须先确认 `document` 类选区与 Q7 的关系。详见 `HANDOFF.md` §30.1「M3 T2 实际状态」。
   **T3（源码输入 + 解析调度）** 按 Preflight r3 与实施 Gate 附录 v2 拆为 T3a / T3b / T3c。**T3a 实现与 CI Gate PASS，已合并 main**（2026-10-21，
   `ffd37c9` / CI run 39581666437，PR #1 合并为 `087dc36` / main CI run 39585682584，三平台 success；外部独立代码复核 PASS）：renderer store 把会话、
   History 与选中成对存放并只经原子写入替换（编辑写入对计算基线做 CAS）；500 ms 解析调度、显式 Reparse 强制解析、组字期间不解析；undo / redo /
-  Reparse 只经一个编辑命令入口；Open 在 dirty 或组字时拒绝、控制器异常 fail closed；beforeunload 在 dirty 或组字时阻止关闭 / 刷新；开发期模块更新改为
+  Reparse 只经一个编辑命令入口；Open 在 dirty 或组字时拒绝（T4 起 dirty 时改为先询问）、控制器异常 fail closed；beforeunload 在 dirty 或组字时阻止关闭 / 刷新；开发期模块更新改为
   整页刷新。（T3a 合并时源码面板在所有平台仍为只读，界面撤销 / 重做入口属 T3b。）遗留技术债见 `HANDOFF.md` §30.1「M3 T3a 实际状态」。
   **T3b 实现与三平台 CI 通过，已合并 main**（2026-10-23，`6bf8faf` / CI run 39924238908，PR #2 合并为 `dfd3fcf` / main CI run 39928586564，三平台 success；
   GPT 复核 Conditional PASS）：替换 Electron 默认菜单（无 Reload、Undo / Redo 无原生 role）；撤销 / 重做只有一条派发路径（main 拦截快捷键，菜单点击照常，
@@ -258,8 +261,13 @@ projectionEquals(before, after); // true 表示语义往返无损
   简体拼音；M-8、U-5 主进程 reload 的物理路径 INCONCLUSIVE 而程序化入口测试 PASS，听写与 Voice Control 为 N/A），B2 三平台 CI 与独立审查、B3 合并核验通过。
   **T3 平台支持边界**：macOS 开放源码编辑；Windows / Linux（及无法识别的平台）源码面板只读——可以打开、查看、选择复制、Reparse，不能键入 / 删除 / 粘贴 / 组字；
   CI 中这两个平台的编辑用例经 UA 覆盖只证明代码路径可执行，**不是真实 GUI / 输入法验收**（G4-Windows / G4-Linux 未完成）。
-  **T3（macOS 源码编辑范围）：Seal candidate**（2026-10-29 Gate C docs-only seal，三平台 CI success 后为 SEALED，仅 macOS 范围）；T3 跨平台完整范围未封板。
-  Save / Save As（T4）尚未实现；T4–T9 尚未开始，整个 M3 未封板，产品正式发布未批准。详见 `HANDOFF.md` §30.1「M3 T3c 实际状态 / T3 macOS Scope Seal Candidate」。
+  **T3（macOS 源码编辑范围）✅ SEALED**（2026-10-29 docs-only seal `e414ba3`，main CI run 40838859596 attempt 2 三平台 success，仅 macOS 范围）；T3 跨平台完整范围未封板。
+  详见 `HANDOFF.md` §30.1「M3 T3c 实际状态 / T3 macOS Scope Seal Candidate」。
+  **T4 保存、另存为与替换守卫：Seal candidate（2026-12-24 Gate C docs-only seal，该提交合并后的 main CI 三平台 success 后为 ✅ SEALED）**（PR #5 合并为 `3ae2f31` / main CI run 51308936140，PR #8 合并为 `5b8a18d` / main CI run 51525955775，
+  均三平台 success）：写临时文件后原子替换，新文件独占创建，不覆盖别人抢先创建的文件；写入前按原编码自解码核验；文件被外部修改、只读或被其它程序占用时拒绝写入，原文件不变；原编码无法
+  无损写回的文档只能另存为 UTF-8；有未保存修改时打开其它文件先询问（保存 / 不保存 / 取消，非模态面板）；保存中阻止关窗；保存结果显示在诊断区。
+  **T4 验收边界**：macOS 真实界面验收仅限 macOS 27.2.1 / Electron 44.3.0 / 开发构建（对话框与守卫由 Claude 经 Computer Use 操作；输入法由用户物理操作，仅微信输入法 2.0.0），打包应用未验收；Windows / Linux 磁盘写入经 CI 自动化验证，**真实 GUI 未验收**（开放编辑或对应平台发布前必须完成）。限制与遗留见 `CHANGELOG.md` 与 `HANDOFF.md` §30.1「M3 T4 实际状态 / T4 Seal Candidate」。
+  T5–T9 尚未开始（T5 未授权），整个 M3 未封板，产品正式发布未批准。
 - **M4 及以后 — Playback / Import-Export / Layout**：播放、MIDI 导入导出、页面布局
   与打包分发。以 `HANDOFF.md` §61 的规划为准，本文档不重复展开、不提前承诺细节。
 
@@ -285,9 +293,9 @@ npm ci
 | `npm run check:renderer-bundle` | 真实生产构建 renderer 后按模块清单与产物文本检查：不得含 iconv-lite、Node builtin、格式层总入口 / serializer / codec、main / preload 代码；生产 HTML 必须带 CSP 且无开发放宽 | 否 |
 | `npm run jcx:corpus-test` | 对本地 legacy `.jcx` 语料跑 Lexer / AST / Parse / Round-trip 四级回归，另含 GB18030 encoding composition 检查 | 是（仅作为本地 validation evidence；当前 GitHub Actions workflow 不执行该命令；本地语料缺失时脚本打印跳过提示并以 exit 0 结束） |
 | `npm run jcx:fixture-report` | 对 `tests/fixtures/jcx/**` 跑同一套 fixture 矩阵检查，输出显式分母的六项指标 | 否（不含真实语料内容） |
-| `npm run test:electron-codec` | 用 vite 打包 codec probe，交给开发依赖中的 Electron 以 `ELECTRON_RUN_AS_NODE=1` 执行，验证 main 运行时的 UTF-8 / GB18030 编解码与 Open 管线（44 个固定用例；普通 Node 的 codec 结果不能代替它） | 否 |
+| `npm run test:electron-codec` | 用 vite 打包 codec probe，交给开发依赖中的 Electron 以 `ELECTRON_RUN_AS_NODE=1` 执行，验证 main 运行时的 UTF-8 / GB18030 编解码与 Open / 保存管线（59 个固定用例；普通 Node 的 codec 结果不能代替它） | 否 |
 | `npm run typecheck:electron-ipc` | 用 `tsconfig.electron-ipc.json` 类型检查真实窗口 IPC smoke 的 runner 与判定器（根 `tsconfig.json` 不含 `scripts/m3`） | 否 |
-| `npm run test:electron-ipc` | 在真实 Electron 窗口（默认 sandbox + 生产 preload，完整 Electron 而非 RunAsNode）中跑 Open IPC smoke；每个平台有固定 Case 清单（截至 M3 T3c：macOS 67 / Windows 70 / Linux 68；生产 UI 用例 `ui.*` 在 macOS / Linux 各 16 个、Windows 17 个，含 T3c 的编辑用例，其中 `ui.edit-path-*` 在 Windows / Linux 经 UA 覆盖只跑代码路径），observed 用例只记录事实、不计入 passed。Linux 需要 X 显示（CI 用 `xvfb-run -a`） | 否 |
+| `npm run test:electron-ipc` | 在真实 Electron 窗口（默认 sandbox + 生产 preload，完整 Electron 而非 RunAsNode）中跑 Open / 保存 IPC smoke；每个平台有固定 Case 清单（截至 M3 T4：macOS 100 / Windows 102 / Linux 101；生产 UI 用例 `ui.*` 在 macOS / Linux 各 30 个、Windows 31 个，含 T3c 的编辑用例与 T4 的保存 / 守卫用例，其中 `ui.edit-path-*` 在 Windows / Linux 经 UA 覆盖只跑代码路径），observed 用例只记录事实、不计入 passed。Linux 需要 X 显示（CI 用 `xvfb-run -a`） | 否 |
 | `npm run jcx:scan` | 本地语料发现扫描器，生成 `docs/generated/` 下的统计报告 | 是 |
 | `npm run dev` | 启动 Electron + Vite 开发环境 | 否 |
 | `npm run make` | 打包本地可分发产物（当前打包流程未验证：`npm run package` 未产出应用、renderer 输出路径与 main 加载路径错位，见 `HANDOFF.md` §30.1「M3 T1c-3 实际状态」） | 否 |

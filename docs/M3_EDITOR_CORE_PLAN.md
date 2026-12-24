@@ -895,7 +895,7 @@ flowchart TB
 sameFile(a, b) = sameCanonicalPath(a, b) OR sameMeaningfulStatIdentity(a, b)
 ```
 
-- `sameCanonicalPath`：比较 `realpath.native` 的结果；大小写不敏感卷按卷规则折叠后比较（macOS / Windows 的具体行为在 T1 preflight 实测冻结）。
+- `sameCanonicalPath`：比较 `realpath.native` 的结果；大小写不敏感卷按卷规则折叠后比较（macOS / Windows 的具体行为在 T1 preflight 实测冻结）。**注（2026-12-24，R14）：实现以 T1a D4 为准，不做大小写折叠，原样比较 `realpath`。**
 - `sameMeaningfulStatIdentity`：
   - POSIX：`stat`（bigint）得到的 `dev` 与 `ino` 都非 0 且相等；
   - Windows：不引入 native file-ID 依赖，Node 的 `ino` 不作为依据，**只用路径**；

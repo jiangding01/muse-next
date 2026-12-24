@@ -106,6 +106,15 @@ Electron 44.3.0 与 ABC / 微信输入法 WeType 3.0.0 / Apple 简体拼音（Cl
 Open / Reparse）与 U-5（组字中主进程 reload）的物理路径 INCONCLUSIVE、程序化入口测试 PASS，系统听写与 Voice Control 为 N/A（未启用、未实测）。Windows / Linux
 上的编辑 smoke 经 UA 覆盖只证明代码路径可执行，**不是这两个平台的真实 GUI / 输入法验收**。T3 跨平台完整范围未封板；T4–T9 尚未开始，整个 M3 未封板，
 产品正式发布未批准（T3–T5 只允许开发构建；Save / Save As 属 T4，尚未实现）。详见 `HANDOFF.md` §30.1「M3 T3c 实际状态 / T3 macOS Scope Seal Candidate」。
+（以上为 T3 封板时的状态；T3（macOS 源码编辑范围）已 ✅ SEALED：`e414ba3`，main CI run 40838859596 attempt 2 三平台 success。）
+
+**M3 T4 保存、另存为与替换守卫：Seal candidate（2026-12-24 Gate C docs-only seal，该提交合并后的 main CI 三平台 success 后为 ✅ SEALED）**：PR #5 rebase 合并为 `3ae2f31`（2026-12-23，main CI run 51308936140），
+PR #8 合并为 `5b8a18d`（2026-12-24，main CI run 51525955775），均三平台 success。可以把编辑结果写回磁盘：「保存」与「另存为」保留原编码（UTF-8 / GB18030），写临时文件后原子替换，新文件
+独占创建；写入前按原编码自解码核验；文件被外部修改、只读或被其它程序占用时拒绝写入，原文件不变；原编码无法无损写回的文档只能另存为 UTF-8。有未保存修改时打开其它文件先询问
+（保存 / 不保存 / 取消）。验证（main CI run 51525955775）：npm test 227 个测试文件、9616 个用例（Windows 12 项、Ubuntu 1 项既有 skip），renderer bundle（304 模块），codec 59（Windows 1 项 skip），
+真实窗口 IPC smoke（macOS 100/100、Windows 98 + 4 observed、Ubuntu 96 + 5 observed）。macOS 验收为自动化 + 真实界面；真实界面验收仅限 macOS 27.2.1 / Electron 44.3.0 / 开发构建（对话框与守卫由 Claude 经 Computer Use 操作；输入法由用户物理操作，仅微信输入法 2.0.0），打包应用未验收。
+接受的例外：组字中按 Cmd+S 无反应（INCONCLUSIVE，内容不丢）；把文件拖进窗口的物理验收未完成（R12，转入 T5）。**Windows / Linux 磁盘写入经 CI 自动化验证，真实 GUI 未验收**；源码面板仍只读，普通保存为
+无操作，另存为已启用但真实对话框未验收。T5–T9 尚未开始（T5 未授权），整个 M3 未封板，产品正式发布未批准（T3–T5 只允许开发构建）。详见 `HANDOFF.md` §30.1「M3 T4 实际状态 / T4 Seal Candidate」。
 
 ### Added
 
@@ -194,9 +203,15 @@ Open / Reparse）与 U-5（组字中主进程 reload）的物理路径 INCONCLUS
   sourceEditorBinding}.ts`——inputType 计划与字素簇删除、输入法状态机与一次性提交授权、平台门控、store → DOM 写回、DOM 选区同步、textarea 绑定；新增
   7 种编辑提示；真实窗口 smoke 新增 `ui.edit-path-input` / `ui.edit-path-ime` / `ui.edit-path-guard`（编辑代码路径；Windows / Linux 经 UA 覆盖运行）与
   `ui.edit-gate-platform`（真实平台门控）；`architecture.m3t3` 新增 T3c 守卫（M3 T3c）。
+- M3 T4 保存与替换守卫：main 侧 `src/main/document/{savePipeline,atomicWrite,saveEncoding,saveErrors,saveTargetResolve,nodeWriteFileSystem,writeFileSystemPort}.ts`、
+  `src/main/open/{saveCoordinator,anchorChain}.ts`、`src/main/ipc/saveIpc.ts`；共用契约 `src/shared/saveContracts.ts`；纯核心 `src/editor/save/precheck.ts` 与
+  `src/editor/session/fileOps.ts`；renderer 侧 `src/renderer/app/save/`（保存流程、提示、reject 账本）、`src/renderer/app/guard/`（替换守卫）、`src/renderer/app/fileIntentGate.ts`
+  （文件操作准入租约）与 `ReplacementGuardDialog` / `SaveDiagnostics` / `SaveEntry` 组件。File 菜单新增 Save（Cmd/Ctrl+S）与 Save As…（Shift+Cmd/Ctrl+S），界面新增保存入口。
+  真实窗口 smoke 新增 `save.*` / `save-as.*` 与保存、守卫、根卸载的 `ui.*` 用例；新增架构守卫 `architecture.m3t4` / `m3t4b2` / `m3t4b3`（M3 T4）。
 
 ### Changed
 
+- M3 T4（2026-12-23，`3ae2f31`）：有未保存修改时 Open 由直接拒绝改为先询问；保存进行中也阻止关窗 / 重载；界面崩溃后的致命提示增加保存出口。
 - M3 T3c（2026-10-26，`ac21ffd`）：SourceInspector 改为非受控 textarea，只经 ref 绑定，macOS 上可编辑，Windows / Linux / 未识别平台只读并显示说明；
   `setEditorSelection(core, base)` 改为 session / history / selection 三对象 CAS；经用户授权，T3b 用例 `ui.menu-click-dispatch` 的「源码面板只读」期望改为
   只在门控平台成立。
@@ -337,9 +352,23 @@ M3 T3c 的限制与遗留风险：
   macOS 15.3.2 / Electron 44.3.0 / 三种输入源。
 - 本地完整 smoke 曾两次出现非确定性失败（日志保留，未改断言；CapsLock 物理按键只是推断，根因未确认）；三平台 CI 未复现。
 - B2 审查 2 条 LOW：smoke 中「重载前已有用户激活」前提恒为真（激活由测试授予）；两条「组字中」断言不能单独证明组字已生效。
-- beforeunload 对没有用户激活的页面与主进程强制退出仍不提供数据保护；Save / Save As 尚未实现（T4），编辑结果目前不能写回磁盘。
+- beforeunload 对没有用户激活的页面与主进程强制退出仍不提供数据保护；（T3 封板时）Save / Save As 尚未实现，编辑结果不能写回磁盘——已由 T4 实现。
 - 可维护性债务：`sourceEditorBinding.ts`、`editorWriteBack.ts`、`casesEditing.ts` 与若干测试 / 守卫文件超过约 350 行；CAS 基线守卫是文本匹配。
 - 构建 / 打包 F1、F2 仍未解决（见上方「构建 / 打包」），须在 M3 整体 package smoke 与 M3 Seal 前解决。
+
+M3 T4 的限制与遗留风险：
+
+- macOS 上，exFAT / FAT 卷（常见 U 盘、存储卡）不能另存为**新**文件，会提示「此位置不支持安全地新建文件」；覆盖已有文件不受影响（旧提交 `f727edd` 的 exFAT 镜像实测）。
+- 编辑后超过 1 MiB 的文档，保存与另存为都会被拒绝；原文件被外部删除后不能存回原路径，只能另存到别处。
+- 关窗 / 退出时没有「保存 / 不保存」询问：有修改时只阻止关闭，须先保存或撤销（询问属 T5）。
+- 输入法组字中按 Cmd+S 无反应（内容不丢）：先结束组字，或点菜单 / 界面的「保存」。Apple 拼音在最终版本未测。
+- 主动「另存为 UTF-8」时，即使原编码可以无损写回，提示仍说「原编码无法无损写回」。
+- Windows / Linux 真实保存对话框、键盘与输入法未验收，是开放这两个平台编辑与对应平台产品发布前的硬门。
+- 未实测：Windows 新建文件遇 `EPERM` / `EACCES`；Windows / Linux 在 FAT / exFAT 卷上另存为新文件（按代码会拒绝写入，Linux 上提示可能是「没有权限」）；目标被连读取都不允许的程序
+  占用；Windows 悬空符号链接。
+- Windows 只认路径，识别不到硬链接与 UNC / 映射盘别名；网络卷可能「已生效却报错」。
+- 把文件拖进窗口的物理验收未完成（R12，用户裁决接受为例外），转入 T5。
+- 构建 / 打包 F1、F2 仍未解决。
 
 ### Quality
 
